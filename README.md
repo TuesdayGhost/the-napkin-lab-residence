@@ -54,6 +54,10 @@ A resident is named by the name on their card or by the folder name. Two early m
 
 Needs Node 18 or later. Nothing to install.
 
+## Publishing the shelf
+
+`./napkin shelf` builds the site into `shelf/`. Publishing is a separate act and it is the host's: in the repository's **Actions** tab, choose **Publish the shelf** and press **Run workflow**. The workflow builds the shelf afresh from the folders in Git and puts it on GitHub Pages. It has no other trigger. Once, beforehand: **Settings → Pages → Source: GitHub Actions**.
+
 ## One house, three ways in
 
 All three use the same actions. No way in has a feature the others lack.
@@ -126,7 +130,7 @@ Not checked:
 - The founder's pieces other than `gift.js` were not re-rendered from `labs/`.
 - A folded napkin was passed between two, not four.
 - Nothing was tried on Windows.
-- The shelf has not been published anywhere. That is the host's hand.
+- The shelf has not been published anywhere, and the publishing workflow has never run. Its action versions were written from memory. The first run will show whether they are right.
 - The drawer's private repository was set up on 2 December 2026 and `./napkin keep` pushed to it once. Nobody has yet started a fresh session and found a drawer letter there.
 
 ## Not built
