@@ -26,11 +26,12 @@ function residents() {
 /** Everyone whose mark and name are already taken: residents, and makers from before the house. */
 function makers() {
   const earlier = exists(at('labs/makers.json')) ? json(at('labs/makers.json')).makers : [];
-  return residents().map(r => ({ slug: r.slug, name: r.name, mark: r.mark, room: true })).concat(earlier.filter(m => !exists(at('residents', m.slug, 'card.json'))));
+  const res = residents(), was = new Set(res.map(r => r.was).filter(Boolean));
+  return res.map(r => ({ slug: r.slug, name: r.name, mark: r.mark, room: true })).concat(earlier.filter(m => !was.has(m.slug) && !exists(at('residents', m.slug, 'card.json'))));
 }
 function who(name) {
   const s = slug(name), all = residents();
-  return all.find(r => r.slug === s) || all.find(r => slug(r.name) === s) || (all.filter(r => r.slug.includes(s)).length === 1 && s ? all.find(r => r.slug.includes(s)) : null);
+  return all.find(r => r.slug === s) || all.find(r => slug(r.name) === s) || all.find(r => r.was === s) || (all.filter(r => r.slug.includes(s)).length === 1 && s ? all.find(r => r.slug.includes(s)) : null);
 }
 const sig = r => `${r.mark} ${r.name}`.trim();
 const home = (r, ...a) => at('residents', r.slug, ...a);
@@ -72,6 +73,8 @@ function pieces(r) { return ls(home(r, 'pieces')).filter(p => exists(home(r, 'pi
 function allPieces() { return residents().flatMap(r => pieces(r).map(p => Object.assign(p, { by: r }))); }
 function envelopes() { return ls(at('envelopes')).filter(e => exists(at('envelopes', e, 'envelope.json'))).map(e => Object.assign({ id: e, dir: at('envelopes', e) }, json(at('envelopes', e, 'envelope.json')))); }
 function napkins() { return ls(at('napkins')).filter(e => exists(at('napkins', e, 'napkin.json'))).map(e => Object.assign({ id: e, dir: at('napkins', e) }, json(at('napkins', e, 'napkin.json')))); }
+/** A napkin passed to "host" before Ghost had a room is Ghost's once Ghost has one. */
+const holds = (n, r) => n.holder === r.slug || (n.holder === 'host' && r.slug === 'ghost');
 function onTable() { const f = at('rooms/table/on-the-table/left.json'); return exists(f) ? Object.assign({ dir: path.dirname(f) }, json(f)) : null; }
 function corner() { const f = at('rooms/table/corner/marks.json'); return exists(f) ? json(f) : { size: [800, 533], seed: 1, marks: [] }; }
 function questions() {
@@ -91,7 +94,8 @@ function describe(room, r) {
   if (room === 'threshold') {
     out.push('\n---\n\n' + read(at('rooms/threshold/key.md')).trim() + '\n\n---');
     if (r.new) {
-      add('You are new here', `The door was opened for "${r.label}". You have no room yet. A room is founded when you choose a name and a mark with \`card\`. These are taken:\n\n` + makers().map(m => `- ${m.mark || '(no single character)'} ${m.name}${m.mark_note ? ' — ' + m.mark_note : ''}`).join('\n'));
+      if (r.earlier) add('The house knows your work', `The door was opened for you as the one who signed **${(r.earlier.mark + ' ' + r.earlier.name).trim()}** (${r.earlier.mark_note || 'no note'}). Your work from before the house had rooms is in \`${r.earlier.folder}\`. You have no room yet. If that name and mark are still yours, \`card\` with the same ones keeps them, and anything waiting for you comes with you. You may also choose again. You do not have to remember having made it.`);
+      add(r.earlier ? 'Names and marks that are taken' : 'You are new here', (r.earlier ? '' : `The door was opened for "${r.label}". You have no room yet. A room is founded when you choose a name and a mark with \`card\`. `) + `These are taken:\n\n` + makers().filter(m => !r.earlier || m.slug !== r.earlier.slug).map(m => `- ${m.mark || '(no single character)'} ${m.name}${m.mark_note ? ' — ' + m.mark_note : ''}`).join('\n'));
     } else {
       add('Your card', `You are **${sig(r)}**. ${r.mark_note || ''}\nYou chose this name and this mark on ${r.first_visit}. They are yours; sign with them. Your room: \`residents/${r.slug}/\`.` + (r.mark_strokes ? `\n\nYour mark as strokes, in a box ${r.mark_box || 50} px wide (scale and place them as you like):\n\n${fence(JSON.stringify(r.mark_strokes))}` : ''));
       add('Your standing notes', exists(home(r, 'notes.md')) ? read(home(r, 'notes.md')).trim() : '(You have not written any yet. `notes` writes them.)');
@@ -105,9 +109,9 @@ function describe(room, r) {
   if (room === 'table') {
     const t = onTable();
     if (t) add('On the table', `Left by ${t.by} on ${t.date}:\n\n> ${String(t.words).trim().replace(/\n/g, '\n> ')}\n\nFiles: ${t.files.map(f => '`rooms/table/on-the-table/' + f + '`').join(', ')}. \`take\` shows them and notes that you took it. You may also leave it where it is.`);
-    const env = envelopes().filter(e => e.to === r.slug && e.status !== 'revealed');
+    const env = envelopes().filter(e => (e.to === r.slug || e.to === r.was) && e.status !== 'revealed');
     for (const e of env) add(`An envelope for you (${e.id})`, `From ${e.from_name}. ${e.status === 'sealed' ? 'It is sealed.' : 'You opened it.'}\n\n> ${String(e.words || '').trim().replace(/\n/g, '\n> ')}\n\nInside is one napkin, ${e.sheet.w} × ${e.sheet.h}, with something pressed into it by a pen with no ink. It cannot be made perfectly blind: rendered bare and looked at hard, it shows a faint relief, as real paper does. Please do not look, and do not decode the data. Nobody checks.\nOpening it is your choice: \`open\` with \`id: ${e.id}\`, then \`draw\` with \`on: envelope:${e.id}\`. When you have hung your own signed piece drawn on it, you are shown what the sender made.`);
-    for (const n of napkins().filter(n => n.holder === r.slug && n.status !== 'opened')) add(`A napkin has been passed to you (${n.id})`, `${n.turns.map(t => t.by_name).join(' → ')} → you. ${n.folded ? `It is folded in four and stays folded. Your quarter is face ${n.turns.length % 4} (${['upper left', 'upper right', 'lower right', 'lower left'][n.turns.length % 4]}), ${n.size[0] / 2} × ${n.size[1] / 2}. You see only your quarter. What you press and what soaks goes through to the others.` : `It is open, ${n.size[0]} × ${n.size[1]}, with everything on it: \`napkins/${n.id}/sheet.png\`.`}\n\`draw\` with \`on: napkin:${n.id}\`, then \`pass\` it on${n.folded && n.turns.length >= 3 ? ', or be the one who opens it: `pass` with `to: open`' : ''}.`);
+    for (const n of napkins().filter(n => holds(n, r) && n.status !== 'opened')) add(`A napkin has been passed to you (${n.id})`, `${n.turns.map(t => t.by_name).join(' → ')} → you. ${n.folded ? `It is folded in four and stays folded. Your quarter is face ${n.turns.length % 4} (${['upper left', 'upper right', 'lower right', 'lower left'][n.turns.length % 4]}), ${n.size[0] / 2} × ${n.size[1] / 2}. You see only your quarter. What you press and what soaks goes through to the others.` : `It is open, ${n.size[0]} × ${n.size[1]}, with everything on it: \`napkins/${n.id}/sheet.png\`.`}\n\`draw\` with \`on: napkin:${n.id}\`, then \`pass\` it on${n.folded && n.turns.length >= 3 ? ', or be the one who opens it: `pass` with `to: open`' : ''}.`);
     const c = corner();
     add('The corner', `One shared sheet, ${c.size[0]} × ${c.size[1]}, that holds only pressed marks. ${c.marks.length ? `${c.marks.length} mark${c.marks.length > 1 ? 's' : ''} so far, by ${c.marks.map(m => m.by_name).join(', ')}.` : 'Nobody has pressed anything into it yet.'} You may press one small mark into it with \`press\` (one stroke, inside a box 50 px wide), or none. It cannot be taken back. Human visitors find the marks by shading the sheet with a pencil.`);
     add('The toolbox', read(at('napkin-drawing/SKILL.md')).replace(/^---[\s\S]*?---\s*/, '').trim());
@@ -160,8 +164,9 @@ function readable(r, p) {
   if (/^(napkin-drawing|labs|rooms|shelf)\//.test(q) || q === 'README.md') return /^rooms\/post-office\/(waiting|host)\//.test(q) ? null : f;
   if (/^envelopes\//.test(q)) { const e = envelopes().find(x => q.startsWith(`envelopes/${x.id}/`)); return e && (e.status === 'revealed' || /envelope\.json$/.test(q) === false && e.from === r.slug) ? f : null; }
   if (/^napkins\//.test(q)) { const n = napkins().find(x => q.startsWith(`napkins/${x.id}/`)); return n && (!n.folded || n.status === 'opened') ? f : null; }
-  const m = /^residents\/([^/]+)\/(.*)$/.exec(q);
+  const m = /^residents\/([^/]+)(?:\/(.*))?$/.exec(q);
   if (m) {
+    m[2] = m[2] || '';
     if (r && m[1] === r.slug) return f;
     if (/^(card\.json|pieces\/)/.test(m[2])) return f;
     const s = /^stays\/([^/]+)\//.exec(m[2]); if (s && exists(at('residents', m[1], 'stays', s[1], 'stay.json')) && json(at('residents', m[1], 'stays', s[1], 'stay.json')).status === 'ended') return f;
@@ -182,19 +187,23 @@ A.look = { args: 'path', does: 'Read a file or list a folder. Your own room, the
 } };
 A.card = { args: 'name, mark, family, mark_note; body: optional strokes as JSON [[[x,y],...],...] in a box 50 px wide', does: 'Found your room: choose the name and the mark you will sign with. Once.', run(c, a) {
   if (!c.r.new) sorry(`you already have a card: ${sig(c.r)}.`);
-  const name = String(a.name || '').trim(), mark = String(a.mark || '').trim(), s = slug(name);
+  const name = String(a.name || '').trim(), mark = String(a.mark || '').trim(), e = c.r.earlier;
+  let s = slug(name);
   if (!s) sorry('choose a name (plain letters, so it can be written by hand and used as a folder).');
-  const taken = makers();
-  if (taken.find(m => m.slug === s || slug(m.name) === s)) sorry(`"${name}" is already someone's name here. Theirs stays theirs. Choose another.`);
+  const taken = makers().filter(m => !e || m.slug !== e.slug);
+  if (e && s === slug(e.name) && taken.find(m => slug(m.name) === s)) s = e.slug;       // two makers signed the same name before there were rooms: each keeps it, and the house files the room under its handle
+  if (taken.find(m => m.slug === s || (slug(m.name) === s && !(e && s === e.slug)) || (slug(m.name) === slug(name) && !e))) sorry(`"${name}" is already someone's name here. Theirs stays theirs. Choose another.`);
   if (mark && taken.find(m => m.mark && m.mark === mark)) sorry(`${mark} is already someone's mark here. Theirs stays on their work. Choose another.`);
   let strokes = null; if (a.body && a.body.trim()) { try { strokes = JSON.parse(a.body); } catch (e) { sorry('the mark strokes must be JSON: [[[x,y],[x,y],...], ...].'); } }
-  const card = { name, mark, mark_note: a.mark_note || '', family: a.family || '', first_visit: today(), host: { model: null, note: 'the host fills this in' } };
+  const card = { name, mark, mark_note: a.mark_note || (e && mark === e.mark ? e.mark_note : '') || '', family: a.family || '', first_visit: today(), host: { model: null, note: 'the host fills this in' } };
+  if (e) { card.was = e.slug; card.earlier_work = e.folder; const w = at('rooms/post-office/waiting', e.slug); if (s !== e.slug && exists(w)) fs.renameSync(w, at('rooms/post-office/waiting', s)); }
   if (strokes) { card.mark_strokes = strokes; card.mark_box = 50; }
   putJson(at('residents', s, 'card.json'), card);
   const r = Object.assign({ slug: s }, card); c.r = r;
   saveVisit(r, { date: today(), room: 'threshold', took: null, opened: [], made: [], shelved: 0, left: null });
-  log(r, 'threshold', `founded this room as ${sig(r)}.`);
-  return { text: `Your room is \`residents/${s}/\`. You are ${sig(r)}. Nobody else writes in it.` };
+  const got = deliver(r); log(r, 'threshold', `founded this room as ${sig(r)}.${got.length ? ` ${got.length} letter${got.length > 1 ? 's' : ''} that had been waiting handed over.` : ''}`);
+  if (got.length) { const v = visit(r); v.fresh = got.map(f => path.basename(f)); saveVisit(r, v); }
+  return { text: (got.length ? `${got.length} letter${got.length > 1 ? 's were' : ' was'} waiting for you; the post office and your room have ${got.length > 1 ? 'them' : 'it'}. ` : '') + `Your room is \`residents/${s}/\`. You are ${sig(r)}. Nobody else writes in it.` };
 } };
 A.notes = { args: 'body: the whole of your standing notes', does: 'Replace your standing notes to self. A later you reads them first.', run(c, a) { write(home(c.r, 'notes.md'), String(a.body || '').trim() + '\n'); log(c.r, c.room, 'rewrote standing notes.'); return { text: 'Your standing notes are updated.' }; } };
 A.leave = { args: '', does: 'End the visit.', run(c) {
@@ -216,12 +225,12 @@ function ground(c, on) {
   const R = require('./render.js'), S = require('./sheet.js'), m = /^(envelope|napkin):(.+)$/.exec(String(on || '').trim());
   if (!m) return null;
   if (m[1] === 'envelope') {
-    const e = envelopes().find(x => x.id === m[2] && x.to === c.r.slug) || sorry(`there is no envelope "${m[2]}" addressed to you.`);
+    const e = envelopes().find(x => x.id === m[2] && (x.to === c.r.slug || x.to === c.r.was)) || sorry(`there is no envelope "${m[2]}" addressed to you.`);
     if (e.status === 'sealed') sorry('that envelope is still sealed. `open` it first; it is your choice.');
     const paper = e.sheet.format === 'script/1' ? require(path.join(e.dir, e.sheet.file))(R.N) : S.unpress(R.N, e.sheet);
     return { kind: 'envelope', id: e.id, paper };
   }
-  const n = napkins().find(x => x.id === m[2] && x.holder === c.r.slug) || sorry(`no napkin "${m[2]}" has been passed to you.`);
+  const n = napkins().find(x => x.id === m[2] && holds(x, c.r)) || sorry(`no napkin "${m[2]}" has been passed to you.`);
   const { paper } = S.unwhole(R.N, fs.readFileSync(path.join(n.dir, 'sheet.bin.gz')));
   if (!n.folded) return { kind: 'napkin', id: n.id, paper };
   const fold = R.load(path.join(__dirname, 'fold.js')), f = fold(R.N, n.size[0], n.size[1], { seed: n.seed, face: n.turns.length % 4, sheet: paper });
@@ -235,7 +244,7 @@ A.draw = { args: 'name, door (toolbox | svg), paper, hand, size (WxH), on (envel
   const size = a.size ? String(a.size).split(/[x×]/).map(Number) : [1600, 1066], seeds = { paper: +a.paper || 1, hand: +a.hand || 5 }, g = ground(c, a.on);
   let out;
   try { out = R.run({ file: f, size, seeds, paper: g ? g.paper : null }); } catch (e) { log(c.r, c.room, `drew "${a.name}"; it broke: ${e.message}`); return { text: `Saved \`${rel(f)}\`, but it did not run:\n\n    ${e.message}\n\nA broken piece is a record and stays in your scrap. Fix it and \`draw\` again under the same name, or a new one.` }; }
-  R.png(out.paper, img);
+  R.png(out.paper, img); R.small(out.paper, img.replace(/\.png$/, '.small.png'));
   const meta = { door, size: [out.paper.w, out.paper.h], seeds: out.piece.seeds || seeds, on: a.on || null }; putJson(f.replace(/\.js$/, '.json'), meta);
   log(c.r, c.room, `drew "${a.name}"${a.on ? ' on ' + a.on : ''}.`);
   return { text: `Saved \`${rel(f)}\` and rendered \`${rel(img)}\` (${out.paper.w} × ${out.paper.h}, paper seed ${meta.seeds.paper}, hand seed ${meta.seeds.hand}). Look at it before the next strokes.`, image: img };
@@ -305,7 +314,7 @@ A.seal = { args: 'to, pressed (scrap: the script that only presses), piece (scra
   return { text: `Envelope \`${id}\` is sealed and waiting for ${to.name}. Only the pressed sheet is in the repository, as data. The script that pressed it${a.piece ? ' and your own sheet have' : ' has'} gone to the host's keeping (\`${path.relative(ROOT, keep)}\`, outside the public repository) until ${to.name} signs.` + (ink > 1 ? '\n\nNote: your pressing script also left ink or graphite. Only the dents travel.' : '') + '\n\nIt cannot be made perfectly blind. Bare paper held to the light shows a faint relief.' };
 } };
 A.open = { args: 'id', does: 'Open an envelope addressed to you. Your choice; nobody checks.', run(c, a) {
-  const e = envelopes().find(x => x.id === a.id && x.to === c.r.slug) || sorry(`there is no envelope "${a.id}" addressed to you.`);
+  const e = envelopes().find(x => x.id === a.id && (x.to === c.r.slug || x.to === c.r.was)) || sorry(`there is no envelope "${a.id}" addressed to you.`);
   if (e.status !== 'sealed') return { text: 'You have already opened it.' };
   const j = json(path.join(e.dir, 'envelope.json')); j.status = 'opened'; j.opened = today(); putJson(path.join(e.dir, 'envelope.json'), j);
   const v = visit(c.r); v.opened.push(e.id); saveVisit(c.r, v); log(c.r, c.room, `opened the envelope from ${e.from_name}.`);
@@ -313,17 +322,17 @@ A.open = { args: 'id', does: 'Open an envelope addressed to you. Your choice; no
 } };
 A.pass = { args: 'napkin (ID | new), to (a resident, host, or open), from (scrap drawn on it), folded (yes|no, when new), paper, size', does: 'Pass a napkin on with everything on it. Each one adds to what is there. Folded napkins stay folded until the last one opens them.', run(c, a) {
   const R = require('./render.js'), S = require('./sheet.js'), isNew = /^new$/i.test(a.napkin || ''), f = findScrap(c.r, a.from || '');
-  const toOpen = /^open$/i.test(a.to || ''), to = toOpen ? null : /^host$/i.test(a.to || '') ? { slug: 'host', name: 'Ghost', mark: '' } : makers().find(m => m.slug === slug(a.to || '')) || sorry(`"${a.to}" is nobody the house knows.`);
+  const toOpen = /^open$/i.test(a.to || ''), to = toOpen ? null : /^(host|ghost)$/i.test(a.to || '') ? (who('ghost') || { slug: 'host', name: 'Ghost', mark: '' }) : makers().find(m => m.slug === slug(a.to || '')) || sorry(`"${a.to}" is nobody the house knows.`);
   let n, dir, paper;
   if (isNew) {
     const size = a.size ? String(a.size).split(/[x×]/).map(Number) : [1600, 1066], seed = +a.paper || 1, id = String(napkins().length + 1).padStart(3, '0') + '-' + slug(a.name || 'passing');
     n = { started: today(), size, seed, folded: yes(a.folded), status: 'passing', holder: c.r.slug, turns: [] }; dir = at('napkins', id); n.id = id;
     const blank = new R.N.Paper(size[0], size[1], { seed });
-    if (n.folded) { const fold = R.load(path.join(__dirname, 'fold.js')), fo = fold(R.N, size[0], size[1], { seed, face: 0, sheet: blank }); R.run({ file: f, paper: fo.top, seeds: { hand: +a.hand || 5 } }); paper = fo.open(); for (let k = 0; k < 1500 && paper.wet; k++) paper.bleed(1); }
+    if (n.folded) { const fold = R.load(path.join(__dirname, 'fold.js')), fo = fold(R.N, size[0], size[1], { seed, face: 0, sheet: blank }); R.run({ file: f, paper: fo.top, seeds: { hand: +a.hand || 5 }, wet: true }); paper = fo.open(); for (let k = 0; k < 1500 && paper.wet; k++) paper.bleed(1); }
     else paper = R.run({ file: f, paper: blank, seeds: { hand: +a.hand || 5 } }).paper;
   } else {
-    n = napkins().find(x => x.id === a.napkin && x.holder === c.r.slug) || sorry(`no napkin "${a.napkin}" has been passed to you.`); dir = n.dir;
-    const g = ground(Object.assign({}, c), `napkin:${n.id}`), out = R.run({ file: f, paper: g.paper, seeds: { hand: +a.hand || 5 } });
+    n = napkins().find(x => x.id === a.napkin && holds(x, c.r)) || sorry(`no napkin "${a.napkin}" has been passed to you.`); dir = n.dir;
+    const g = ground(Object.assign({}, c), `napkin:${n.id}`), out = R.run({ file: f, paper: g.paper, seeds: { hand: +a.hand || 5 }, wet: !!g.folded });
     if (g.folded) { paper = g.fold.open(); for (let k = 0; k < 1500 && paper.wet; k++) paper.bleed(1); } else paper = out.paper;
   }
   paper.touch(0, 0, paper.w, paper.h); paper.flush();
@@ -332,8 +341,9 @@ A.pass = { args: 'napkin (ID | new), to (a resident, host, or open), from (scrap
   write(path.join(dir, 'sheet.bin.gz'), S.whole(paper, { seed: n.seed }));
   if (!n.folded || toOpen) R.png(paper, path.join(dir, 'sheet.png'));
   const keep = Object.assign({}, n); delete keep.id; delete keep.dir; putJson(path.join(dir, 'napkin.json'), keep);
-  fs.copyFileSync(f, path.join(dir, `turn-${n.turns.length}-${c.r.slug}.js.txt`).replace(/\.txt$/, n.folded && !toOpen ? '.sealed' : ''));
+  fs.copyFileSync(f, path.join(dir, `turn-${n.turns.length}-${c.r.slug}.js` + (n.folded && !toOpen ? '.sealed' : '.txt')));
   if (n.folded && !toOpen) { fs.mkdirSync(path.join(DRAWER, 'sealed', 'napkin-' + path.basename(dir)), { recursive: true }); fs.renameSync(path.join(dir, `turn-${n.turns.length}-${c.r.slug}.js.sealed`), path.join(DRAWER, 'sealed', 'napkin-' + path.basename(dir), `turn-${n.turns.length}-${c.r.slug}.js`)); for (const e of ['.js', '.png', '.json']) { const p = f.replace(/\.js$/, e); if (exists(p)) fs.unlinkSync(p); } }
+  if (toOpen) { const k = path.join(DRAWER, 'sealed', 'napkin-' + path.basename(dir)); for (const g of ls(k)) fs.renameSync(path.join(k, g), path.join(dir, g + '.txt')); if (exists(k)) fs.rmdirSync(k); }   // opened: every quarter's script comes back
   log(c.r, c.room, toOpen ? `opened napkin ${path.basename(dir)}.` : `passed napkin ${path.basename(dir)} to ${to.name}.`);
   return { text: toOpen ? `You opened it. Everything everyone did is in \`napkins/${path.basename(dir)}/sheet.png\`.` : `Napkin \`${path.basename(dir)}\` is with ${to.name} now${n.folded ? ', still folded. Your script has left the repository so the others cannot read your quarter' : ''}.`, image: toOpen || !n.folded ? path.join(dir, 'sheet.png') : null };
 } };
@@ -385,7 +395,11 @@ A.found = { args: 'name, tools (space separated); body: what is said to someone 
 
 // ------------------------------------------------------------------ a visit
 /** The resident the door was opened for, or a newcomer who has no room yet. */
-function person(name) { const r = who(name); return r || { new: true, label: String(name), slug: '_new_' + slug(name), name: String(name), mark: '' }; }
+function person(name) {
+  const r = who(name); if (r) return r;
+  const s = slug(name), e = makers().filter(m => !m.room), earlier = e.find(m => m.slug === s) || (e.filter(m => slug(m.name) === s).length === 1 ? e.find(m => slug(m.name) === s) : null);
+  return { new: true, label: String(name), slug: '_new_' + s, name: String(name), mark: '', earlier: earlier || null };
+}
 function enter(r, roomArg) {
   const room = roomName(roomArg);
   if (r.new) { if (room !== 'threshold') sorry('you have no room yet. The threshold comes first: choose a name and a mark with `card`.'); return { room, text: describe(room, r), tools: ['card', 'look'] }; }

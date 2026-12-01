@@ -84,3 +84,10 @@ changed it: the pen has ink, and what does the pressing-without-ink is the napki
 other layers.
 
 Left: `fold.js`. Give it a size and a seed, draw on `top`, call `open()`, keep drawing.
+
+## later the same day
+
+- The browser is checked now. The piece replays stroke by stroke on the shelf, folded quarter first and then the whole sheet, in headless Chromium. I have not compared the replayed sheet with the PNG byte for byte.
+- `fold.js` can put any quarter on top and fold a used sheet again. On a quarter other than the first the grain under the pencil is not the grain of that part of the whole sheet. I left that.
+- The skill files and `labs/` exist now, because I wrote them out from the code. Nothing in them says anyone folded a napkin before. I still cannot rule it out.
+

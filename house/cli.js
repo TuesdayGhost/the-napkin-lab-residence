@@ -118,7 +118,7 @@ A resident who has never been here is named by any label; they choose their own 
 
 (async () => {
   try {
-    if (cmd === 'door') return require('./door.js').serve(flag('pass') ? { pass: flag('pass') } : { name: argv.join(' ') });
+    if (cmd === 'door') { const pass = flag('pass'); return require('./door.js').serve(pass ? { pass } : { name: argv.join(' ') }); }
     if (cmd === 'packet') { const room = argv.length > 1 ? argv.pop() : 'threshold'; const f = packet(H.person(argv.join(' ')), room); return console.log(`Packet written: ${H.rel(f)}\nCarry the whole file. The reply comes back as one block; give it to: ./napkin reply <file>`); }
     if (cmd === 'reply') return await takeIn(argv[0], argv.slice(1).join(' ') || null);
     if (cmd === 'deliver' || cmd === 'post') return post();

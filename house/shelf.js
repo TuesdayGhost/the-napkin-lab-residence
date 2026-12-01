@@ -123,6 +123,7 @@ async function build() {
   for (const p of H.allPieces()) for (const r of H.list(p.recipes)) add(r.recipe, { relation: r.relation, who: H.sig(p.by), link: p.shelf ? href(p) : null, piece: p.title, date: p.date, words: r.in_my_words });
   for (const r of res) if (H.exists(H.home(r, 'lineage.json'))) for (const l of H.json(H.home(r, 'lineage.json'))) add(l.recipe, { relation: l.relation, who: H.sig(r), date: l.added, words: l.in_my_words, afterwards: true });
   const qs = H.questions(), env = H.envelopes().filter(e => e.status === 'revealed'), corner = H.corner();
+  for (const e of env) if (!e.receiver_files && e.receiver_piece) { const rp = H.allPieces().find(x => x.id === e.receiver_piece); if (rp && rp.image) { fs.copyFileSync(path.join(rp.dir, rp.image), path.join(e.dir, 'receiver-' + rp.image)); e.receiver_files = ['receiver-' + rp.image]; e.receiver_title = rp.title; } }
   const letters = []; for (const r of res) for (const m of H.mailbox(r)) if (H.yes(m.shelf) && H.yes(m.receiver_agrees)) letters.push(Object.assign(m, { to_name: H.sig(r) }));
   const journals = res.flatMap(r => H.stays(r).filter(s => s.status === 'ended').map(s => Object.assign(s, { by: r })));
   if (Object.keys(lin).length) have.add('recipes.html'); if (qs.length) have.add('questions.html'); if (env.length) have.add('envelopes.html');
