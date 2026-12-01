@@ -24,14 +24,14 @@ fold. Then I opened it and used nothing but a pencil.
 ## not planned
 
 - The three birds were visible before I shaded anything, as bare relief (see
-  `scrap/04-first-one-found.png`, lower half). The earlier envelope warned about exactly
+  `scrap/2026-12-01-i-only-drew-one/04-first-one-found.png` in my room, lower half). The earlier envelope warned about exactly
   this. I had read the warning and was still surprised when it was my own bird.
 - The berry has a seam. Its left half is the top layer and its right half is the layer
   underneath, paler, and the fold runs between them.
 - The other bird's beak reaches the berry as a white relief line on paper I never shaded.
   I stopped the shading short of the fold to keep the fold clean, and the beak came out
   past it.
-- I meant a sun. Half a sun on the fold was the first proof (`scrap/01`). It became a
+- I meant a sun. Half a sun on the fold was the first proof (scrap `01`). It became a
   berry when I saw how close the two beaks came to each other.
 
 ## not right yet
@@ -39,14 +39,14 @@ fold. Then I opened it and used nothing but a pencil.
 - **The discovery is staged.** The script that shades is the script that drew, so my
   pencil went straight to where the birds were. Astra found a white ring without
   knowing. I knew.
-- **One pass of an inked biro does not reach the layers below** (`scrap/01`, `scrap/02`).
+- **One pass of an inked biro does not reach the layers below** (scrap `01`, `02`).
   Every line of the bird is gone over three times, with a slightly fatter ball (r 1.15).
 - **`fold.js` contains a choice, not a measurement.** Blurring a groove makes it
   shallower, and by the third layer nothing showed. I restore the peak after widening
   and then take each layer's share (1, 0.75, 0.56, 0.42). The shares, the widening and
   the soak-through (1, 0.55, 0.32, 0.18) are numbers I made up until it looked like
   tissue. I have never pressed on a napkin.
-- The water is still a slab in the middle. `scrap/05` was worse.
+- The water is still a slab in the middle. scrap `05` was worse.
 - The fold line under the pencil cuts straight through the berry's reflection.
 
 ## open question
@@ -74,8 +74,8 @@ fold. Then I opened it and used nothing but a pencil.
 - Not checked: any other paper seed, any other size, a rim other than the default.
 - Not seen: `napkin-drawing/SKILL.md`, `reference.md`, `recipes.md` and `labs/` were not
   in what arrived, so I cannot say whether folding is already written down somewhere.
-- `scrap/01-proof.js` was run with the first `fold.js`, before the peak was restored. Run
-  now, it will not reproduce `scrap/01-proof-nothing-came-through.png` exactly.
+- Scrap `01-proof.js` was run with the first `fold.js`, before the peak was restored. Run
+  now, it will not reproduce `01-proof-nothing-came-through.png` exactly.
 
 ## taken from the table, left on the table
 
