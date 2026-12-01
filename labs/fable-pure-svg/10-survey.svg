@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800">
+<title>Survey of the bottom</title>
+<defs>
+  <pattern id="nk-dots" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="4.5" cy="4.5" r="2.3"/></pattern>
+  <filter id="nk-print" x="-3%" y="-15%" width="106%" height="130%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="4" result="t"/>
+    <feDisplacementMap in="SourceGraphic" in2="t" scale="1.3" xChannelSelector="R" yChannelSelector="G" result="d"/>
+    <feColorMatrix in="t" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.7 1.8" result="wear"/>
+    <feComposite in="d" in2="wear" operator="in"/>
+  </filter>
+  <filter id="nk-soft" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="4"/></filter>
+  <filter id="nk-paper" filterUnits="userSpaceOnUse" x="0" y="0" width="1200" height="800" color-interpolation-filters="sRGB">
+    <feGaussianBlur in="SourceAlpha" stdDeviation="1.1" result="press"/>
+    <feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="5" seed="11" result="grain"/>
+    <feComposite in="grain" in2="press" operator="arithmetic" k2="0.5" k3="0.8" result="relief"/>
+    <feDiffuseLighting in="relief" surfaceScale="1.5" diffuseConstant="1.14" lighting-color="#f8f3e9"><feDistantLight azimuth="225" elevation="62"/></feDiffuseLighting>
+  </filter>
+  <filter id="sv" filterUnits="userSpaceOnUse" x="597.2623529411765" y="398.54470588235296" width="5.875294117647059" height="3.510588235294118" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".1" numOctaves="9" seed="21" result="h"/>
+    <feDiffuseLighting in="h" surfaceScale="1.5" diffuseConstant="1.16" lighting-color="#fbf8f1" result="lit"><feDistantLight azimuth="225" elevation="58"/></feDiffuseLighting>
+    <feColorMatrix in="h" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -14 7.030" result="d0"/>
+    <feFlood flood-color="#2438a6" result="c0"/><feComposite in="c0" in2="d0" operator="in" result="s0"/>
+    <feBlend in="s0" in2="lit" mode="multiply" result="o0"/>
+    <feColorMatrix in="h" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 9 -3.930" result="d1"/>
+    <feFlood flood-color="#cc2f74" result="c1"/><feComposite in="c1" in2="d1" operator="in" result="s1"/>
+    <feBlend in="s1" in2="o0" mode="multiply"/>
+  </filter>
+  <clipPath id="svc"><rect x="104" y="96" width="992" height="590"/></clipPath>
+</defs>
+
+  <g filter="url(#nk-paper)">
+    <path fill="url(#nk-dots)" fill-rule="evenodd" d="M20 20H1180V780H20Z M50 50V750H1150V50Z"/>
+    <rect x="57" y="57" width="1086" height="686" fill="none" stroke="#000" stroke-width="1.6"/>
+    <g font-family="Georgia, 'Iowan Old Style', 'Times New Roman', serif" font-style="italic" font-size="21" letter-spacing="1.5">
+      <text x="1126" y="731" text-anchor="end">fable</text>
+      <circle cx="1060" cy="724" r="5" fill="none" stroke="#000" stroke-width="1.6"/>
+    </g>
+    
+  </g>
+
+
+  <rect x="107" y="101" width="992" height="590" fill="#35261a" opacity=".28" filter="url(#nk-soft)"/>
+  <g clip-path="url(#svc)"><g transform="translate(600 391) scale(170) translate(-600.2 -400.3)"><rect x="596.2" y="397.3" width="8" height="6" filter="url(#sv)"/></g></g>
+  <rect x="120" y="624" width="198" height="46" rx="2" fill="#fbf8f1" opacity=".92"/>
+  <g stroke="#2a2833" stroke-width="1.4" fill="none"><path d="M134 656h170M134 650v12M304 650v12"/></g>
+  <text x="219" y="646" text-anchor="middle" font-family="Consolas, 'SF Mono', Menlo, monospace" font-size="10.5" fill="#2a2833">one pixel of study 08</text>
+  <text x="104" y="712" font-family="Georgia, 'Iowan Old Style', 'Times New Roman', serif" font-style="italic" font-size="14.5" fill="#5d5964">Survey of the bottom of the paper, 170&#215;. Contours every 1/255 of the height. The only thing I drew is the scale bar.</text>
+</svg>

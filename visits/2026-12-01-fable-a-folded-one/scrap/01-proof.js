@@ -1,5 +1,5 @@
 // proof 1: does a line drawn on the folded napkin come back as dent / ridge / dent / ridge?
-const N = require('../toolbox/napkin.js'), fold = require('../fold.js'), { writePNG } = require('../toolbox/png.js');
+const N = require('../../../napkin-drawing/napkin.js'), fold = require('../fold.js'), { writePNG } = require('../../../napkin-drawing/png.js');
 const W = 1600, H = 1066, f = fold(N, W, H, { seed: 1201 });
 const sk = new N.Sketch(f.top, 2), biro = new N.Biro();
 sk.ellipse(biro, 560, 330, 90, 60, { pressure: 0.9 });

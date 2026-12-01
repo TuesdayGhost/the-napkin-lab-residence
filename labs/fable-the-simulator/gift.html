@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>a ghost made of water</title>
+<style>
+  html, body { height: 100%; margin: 0; }
+  body { background: radial-gradient(120% 90% at 30% 20%, #6b4f3c 0%, #54392b 55%, #3d281e 100%); display: grid; place-items: center; overflow: hidden; }
+  canvas { display: block; max-width: calc(100vw - 24px); max-height: calc(100vh - 24px); cursor: pointer;
+    filter: drop-shadow(0 2px 1px rgba(20, 8, 0, .35)) drop-shadow(0 14px 22px rgba(20, 8, 0, .35)); }
+  a { position: fixed; left: 14px; bottom: 10px; font: 13px/1 ui-sans-serif, system-ui, sans-serif; color: #e9d9c6; opacity: .7; text-decoration: none; }
+  a:hover { opacity: 1; }
+</style>
+</head>
+<body>
+<canvas id="c" title="click to finish the drawing at once" aria-label="A ghost on a napkin. Its outline is the stain left by a ghost-shaped puddle of water drying; its eyes are two coffee drops."></canvas>
+<a href="index.html">&larr; back to the napkin lab</a>
+<script src="napkin.js"></script>
+<script src="gift.js"></script>
+<script>
+(function () {
+  const canvas = document.getElementById('c');
+  const paper = new Napkin.Paper(1100, 800, { seed: 52, folds: false });
+  const sk = new Napkin.Sketch(paper, 23);
+  drawGift(Napkin, paper, sk);
+  const present = Napkin.mount(canvas, paper);
+  let fast = false, last = performance.now();
+  canvas.addEventListener('click', () => { fast = true; });
+  (function frame(now) {
+    const dt = Math.min(50, now - last); last = now;
+    // idle at first; the drawing sets its own pace (sk.pace) and speeds up as it gets excited
+    sk.rate = fast ? 4000 : 4;
+    const busy = sk.run(dt);
+    const wet = paper.bleed(fast ? 12 : 3);
+    present();
+    if (busy || wet) requestAnimationFrame(frame);
+  })(last);
+})();
+</script>
+</body>
+</html>

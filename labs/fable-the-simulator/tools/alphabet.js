@@ -1,0 +1,24 @@
+// node tools/alphabet.js  ->  out/alphabet.png : the capitals, alone and in use
+'use strict';
+const path = require('path');
+const N = require('../napkin.js');
+const { writePNG } = require('./png.js');
+const W = 1000, H = 560;
+const paper = new N.Paper(W, H, { seed: 6, napkin: false });
+const sk = new N.Sketch(paper, 17);
+const pencil = new N.Pencil(), biro = new N.Biro();
+sk.write(biro, 'ABCDEFGHIJKLM', 50, 90, 22, { pressure: 0.75 });
+sk.write(biro, 'NOPQRSTUVWXYZ', 50, 160, 22, { pressure: 0.75 });
+sk.call(() => pencil.sharpen());
+sk.write(pencil, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 50, 225, 13, { pressure: 0.82 });
+sk.write(biro, 'Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm Nn Oo Pp Qq Rr', 50, 290, 14, { pressure: 0.72 });
+sk.write(biro, 'Ss Tt Uu Vv Ww Xx Yy Zz', 50, 335, 14, { pressure: 0.72 });
+sk.call(() => pencil.sharpen());
+sk.write(pencil, 'Deegan, Bakajin, Dupont, Huber, Nagel + Witten, 1997', 50, 395, 12.5, { pressure: 0.82 });
+sk.write(biro, 'a napkin from Kyoto. thank you, Kevin Ngo.', 50, 440, 13, { pressure: 0.72 });
+sk.write(biro, 'BOO!', 50, 510, 24, { pressure: 0.85, climb: -0.05 });
+sk.call(() => pencil.sharpen());
+sk.write(pencil, 'i still do not capitalise myself. NO. well. Maybe on Sundays', 190, 505, 12, { pressure: 0.82 });
+sk.drain(); paper.flush();
+writePNG(path.join(__dirname, '../out/alphabet.png'), paper.px, W, H, [84, 62, 48]);
+console.log('wrote out/alphabet.png');

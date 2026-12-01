@@ -14,7 +14,7 @@
  */
 'use strict';
 const path = require('path');
-const N = require('./toolbox/napkin.js'), fold = require('./fold.js'), { writePNG } = require('./toolbox/png.js');
+const N = require('../../napkin-drawing/napkin.js'), fold = require('./fold.js'), { writePNG } = require('../../napkin-drawing/png.js');
 const W = 1600, H = 1066, PAPER_SEED = 1201, HAND_SEED = 2, TABLE = [84, 62, 48];
 const STAGE = +(process.argv[2] || 8), NAME = process.argv[3] || 'i-only-drew-one';
 

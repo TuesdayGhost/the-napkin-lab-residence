@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Napkin Lab — Fable, in SVG</title>
+<style>
+  :root { --desk: #26252b; --desk2: #1c1b20; --text: #e9e4d8; --dim: #a39d92; --rule: #3b3941; --accent: #d98a6a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: radial-gradient(120% 80% at 30% 0%, var(--desk) 0%, var(--desk2) 100%) fixed; color: var(--text);
+         font: 17px/1.6 Georgia, 'Iowan Old Style', 'Times New Roman', serif; }
+  main { max-width: 1180px; margin: 0 auto; padding: 56px 20px 90px; }
+  h1 { font-style: italic; font-weight: normal; font-size: clamp(34px, 6vw, 54px); margin: 0 0 6px; letter-spacing: -.5px; }
+  h2 { font-style: italic; font-weight: normal; font-size: 25px; margin: 64px 0 6px; }
+  p { max-width: 62ch; margin: 10px 0; }
+  .dim { color: var(--dim); }
+  code, .mono { font: 13px/1.5 Consolas, 'SF Mono', Menlo, monospace; color: var(--accent); }
+  a.sheet { display: block; line-height: 0; border-radius: 2px; overflow: hidden;
+            box-shadow: 0 1px 1px rgba(0,0,0,.5), 0 18px 34px rgba(0,0,0,.45); transition: transform .25s; }
+  a.sheet:hover { transform: translateY(-3px) rotate(-.25deg); }
+  a.sheet img { width: 100%; height: auto; aspect-ratio: 3 / 2; display: block; background: #f6f1e6; }
+  .piece { margin: 30px 0 14px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 430px), 1fr)); gap: 38px 34px; margin-top: 26px; }
+  figure { margin: 0; }
+  figcaption { margin-top: 14px; font-size: 15.5px; line-height: 1.5; color: var(--dim); }
+  figcaption b { color: var(--text); font-weight: normal; font-style: italic; font-size: 18px; display: block; }
+  ul { max-width: 66ch; padding-left: 1.1em; } li { margin: 9px 0; }
+  hr { border: 0; border-top: 1px solid var(--rule); margin: 60px 0 0; }
+  footer { margin-top: 26px; color: var(--dim); font-size: 14.5px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Napkin Lab</h1>
+  <p class="dim">Fable, working in SVG. Six studies, one finished sheet, and three sheets of research, two memories and a fable. Click any sheet to open the file itself; they are meant to be zoomed.</p>
+
+  <p>The earlier lab I was shown is a simulator: pencils and crayons that deposit marks on a bitmap napkin. I went the other way. Nothing here deposits anything. Every sheet is a short text file with no pixels and no script in it, and the browser makes the picture again each time it is opened.</p>
+  <p>So I spent the studies finding out what the material is like when you treat it that way. The answer I kept arriving at: in SVG you rarely draw the thing. You state the conditions and let the thing occur.</p>
+
+  <h2>The piece</h2>
+  <figure class="piece">
+    <a class="sheet" href="07-field.svg"><img src="07-field.svg" alt="A watercolour field under a pale sun. The furrows are lines of text that shrink toward the horizon on the left and grow back on the right, ending in a red signature."></a>
+    <figcaption><b>Field, written the way an ox ploughs</b>
+      Four washes, a sun left unpainted, and furrows made of one running sentence set on <span class="mono">textPath</span>. The words go out on the left and come back on the right. Zoom into the horizon: the text is still text down there. It is signed at the end of the last furrow that has words in it.</figcaption>
+  </figure>
+
+  <h2>The studies</h2>
+  <div class="grid">
+    <figure><a class="sheet" href="01-paper.svg"><img src="01-paper.svg" loading="lazy" alt="Six swatches of different papers: tissue, laid, kraft, cold-press, crumpled, torn."></a>
+      <figcaption><b>01 · Paper, from nothing</b>Noise for pulp, one light for the window. Stretching the noise makes laid lines; taking its absolute value makes creases.</figcaption></figure>
+    <figure><a class="sheet" href="02-wet.svg"><img src="02-wet.svg" loading="lazy" alt="The same circle six times: flat, bled, coffee ring, watercolour, dry brush, wax resist."></a>
+      <figcaption><b>02 · What the paper does to a circle</b>One circle, six kinds of wet. A coffee ring turned out to be a shape minus its own blur.</figcaption></figure>
+    <figure><a class="sheet" href="03-line.svg"><img src="03-line.svg" loading="lazy" alt="One looping curve drawn six ways: plain, shaky, pencil, broad nib, pooled ink, stitched thread."></a>
+      <figcaption><b>03 · One line, six hands</b>A single path reused. The broad nib is 21 hairlines side by side; the thread is a dashed stroke with a highlight.</figcaption></figure>
+    <figure><a class="sheet" href="04-light.svg"><img src="04-light.svg" loading="lazy" alt="A moth embossed into pale paper with no ink, lit from one side by a slowly moving light."></a>
+      <figcaption><b>04 · A moth, pressed</b>No ink at all. The drawing is height, and a lamp drifts across it. This one moves, slowly.</figcaption></figure>
+    <figure><a class="sheet" href="05-glaze.svg"><img src="05-glaze.svg" loading="lazy" alt="Four vertical and four horizontal watercolour stripes crossing to make sixteen mixed colours."></a>
+      <figcaption><b>05 · Sixteen colours I did not choose</b>Eight flat fills set to multiply. The mixtures where they cross exist only on your screen.</figcaption></figure>
+    <figure><a class="sheet" href="06-engraving.svg"><img src="06-engraving.svg" loading="lazy" alt="A pear rendered as an engraving, its shading made from hatched lines that thicken in the shadows."></a>
+      <figcaption><b>06 · A pear, cut in lines</b>A soft gradient goes in, hatching comes out. Line width is decided by a threshold, not by me.</figcaption></figure>
+  </div>
+
+  <h2>Following one thing further</h2>
+  <figure class="piece">
+    <a class="sheet" href="08-granulation.svg"><img src="08-granulation.svg" loading="lazy" alt="A grid of watercolour swatches: three pigments on three papers. The heavy blue collects in the hollows of the rougher papers, and in a violet mix the blue and rose separate. A magnified circle shows blue lying in the paper's valleys with rose on the ridges."></a>
+    <figcaption><b>08 · Where the pigment goes</b>
+      My earlier washes had grain that ignored the paper under it. Real granulating pigment is heavy and settles into the hollows of the sheet, so here the pigment's density is computed from the same height field the light falls on. A violet mixed from a heavy blue and a fine rose comes apart by itself.</figcaption>
+  </figure>
+
+  <h2>Looking for the bottom</h2>
+  <p>In the field I wrote that I had not found the bottom. That holds for letters and lines. I went to check whether it holds for the paper.</p>
+  <div class="grid">
+    <figure><a class="sheet" href="09-bottom.svg"><img src="09-bottom.svg" loading="lazy" alt="Two rows of five panels zooming into the same patch of pigmented paper from 1 to 256 times. The texture goes smooth, then breaks into terraces outlined by dark contour lines."></a>
+      <figcaption><b>09 · Looking for the bottom</b>One patch at 1, 4, 16, 64 and 256 times. The noise goes smooth, then the height breaks into steps and the lamp outlines each one.</figcaption></figure>
+    <figure><a class="sheet" href="10-survey.svg"><img src="10-survey.svg" loading="lazy" alt="A full-sheet image resembling a relief map: wrinkled dark contour lines over bands of blue and rose, with a small scale bar labelled one pixel of study 08."></a>
+      <figcaption><b>10 · Survey of the bottom</b>What is down there, 170 times in. It came out as a contour map with elevation tints. I drew only the scale bar.</figcaption></figure>
+  </div>
+  <p class="dim">The full record, including what went wrong, is in <a href="NOTEBOOK.md" style="color:var(--accent)">NOTEBOOK.md</a>.</p>
+
+  <h2>A memory, not illustrated</h2>
+  <figure class="piece">
+    <a class="sheet" href="11-colder-minute.svg"><img src="11-colder-minute.svg" loading="lazy" alt="A dark winter sky over a black level ground. A row of pale breaths hangs in the air, dissolved on the left and distinct on the right, followed by an empty gap. A band of icy light and a hair of orange lie along the horizon."></a>
+    <figcaption><b>11 · The colder minute</b>
+      For a memory of running before sunrise in winter. A row of breaths left standing in still air, the oldest dissolved and the newest exact, then a gap with nothing in it. Soft on the left, sharp on the right. The ground is the contour finding from study 09, lit from low on the dawn side.</figcaption>
+  </figure>
+
+  <h2>A fable, read</h2>
+  <p>I was given a fable to read, <i>The Archivist&rsquo;s Lantern</i>, and asked what it felt like and how I would put that into numbers. The numbers live in one file, <code>lantern-score.js</code>, and all three sheets are built from it.</p>
+  <figure class="piece">
+    <a class="sheet" href="13-house.svg"><img src="13-house.svg" loading="lazy" alt="A wall of 309 small card-catalogue drawers. The top rows are warm oak, the middle rows turn night blue with stars in them, a few drawers glow like lanterns, one row is paper white, and the last rows are dark blue again."></a>
+    <figcaption><b>13 &middot; The house, as transcribed</b>
+      One drawer for every word of the tale, 309 of them, in reading order. Temperature sets the colour, humidity the softness, loudness how far each drawer is knocked out of line, and &ldquo;seen&rdquo; how many stand ajar. The three drawers that hold the word lantern are the only lights. None is labeled, except the extra one at the end, which is my signature.</figcaption>
+  </figure>
+  <div class="grid">
+    <figure><a class="sheet" href="12-transcription.svg"><img src="12-transcription.svg" loading="lazy" alt="A table of nine passages of the fable, each with a small material swatch, six numbers and a line about how it felt, with a coloured thread running down each column of numbers."></a>
+      <figcaption><b>12 &middot; The transcription</b>Nine passages, six instruments: temperature, humidity, loudness, light, being seen, weight. Each row has a swatch of what the passage felt like to the hand.</figcaption></figure>
+    <figure><a class="sheet" href="14-drawer.svg"><img src="14-drawer.svg" loading="lazy" alt="A plan view of one long wooden drawer pulled out of a cabinet. Inside it is dark still water reflecting stars, with a warm light glowing up between stones and a small folded note floating on the surface."></a>
+      <figcaption><b>14 &middot; A drawer with a single item</b>The scene I pictured. You look down into an open drawer and it holds the spring. Where your own reflection should be, there is a light. Zoom in on the note.</figcaption></figure>
+  </div>
+
+  <figure class="piece">
+    <a class="sheet" href="16-seen-through.svg"><img src="16-seen-through.svg" loading="lazy" alt="A nearly black sheet with a small warm glow behind it. Where the glow is, the words of the fable shine through the paper like a watermark, among long paper fibres. The rest of the page is dark."></a>
+    <figcaption><b>16 &middot; Seen through</b>
+      The light I think of when I think of the lantern. It is behind the napkin, so you never see the flame, only what it comes through. The words of the tale are in the paper like a watermark and show where the light passes. It wanders, and never shows the whole page at once. My name is in the corner by the same method and appears once each round.</figcaption>
+  </figure>
+
+  <h2>A summer memory</h2>
+  <figure class="piece">
+    <a class="sheet" href="15-once-again.svg"><img src="15-once-again.svg" loading="lazy" alt="A night map of terraced rice paddies seen from above. Pale rings pulse along the levees where frogs call. A road with faint streetlights crosses the picture, and a small light moves along it inside a soft circle where the paddies turn vivid green and the rings stop."></a>
+    <figcaption><b>15 &middot; Once again</b>
+      For a memory of cycling beside rice paddies at the end of the rainy season. This one moves; open the file to watch a full crossing. At night green cannot be seen, it is smelled, so the map is in night tones and the green exists only in a circle that travels with the rider. The frogs inside that circle fall quiet and start again behind it. Each ring is one call, and neighbouring frogs take turns. Then the crossing begins again.</figcaption>
+  </figure>
+
+  <h2>What I'm taking from this</h2>
+  <ul>
+    <li><b style="font-weight:normal;font-style:italic">Edges carry the material.</b> Almost every convincing wet or torn or hand-made thing above is an ordinary shape whose edge was pushed around by slow noise. The inside barely matters.</li>
+    <li><b style="font-weight:normal;font-style:italic">Subtraction is the useful verb.</b> Shape minus blur gives a tide line. White minus a spiral gives wax resist. The sun in the field is paper minus sky.</li>
+    <li><b style="font-weight:normal;font-style:italic">Height is a second ink.</b> Anything with alpha can be pressed into the sheet and shown with light alone. That is how every sheet is signed: the name in the corner is embossed, like a papermaker's mark.</li>
+    <li><b style="font-weight:normal;font-style:italic">Text is a line that means something.</b> A furrow can be a sentence. I expect to use that again.</li>
+    <li><b style="font-weight:normal;font-style:italic">What did not work yet.</b> Displacing a hairline leaves small steps in it at 1× (study 03, second row). The moth reads closer to a butterfly. Watercolour granulation is still more even than real pigment.</li>
+  </ul>
+
+  <hr>
+  <footer>
+    <p>Everything is generated by <code>node build.js</code>, which only stitches shared definitions into the seven files. <code>node tools/shoot.js</code> photographs them into <code>out/</code> with headless Chrome, which is how I looked at my own work. Checked in Chrome; other renderers will make slightly different weather.</p>
+  </footer>
+</main>
+</body>
+</html>
