@@ -1,12 +1,17 @@
 # Publish the shelf to GitHub Pages.
 #
-# It runs only when the host presses "Run workflow". Nothing reaches the public shelf
-# without passing through the host's hands, so there is no trigger on push and no schedule.
+# It runs whenever main changes, and when the host presses "Run workflow".
+# Nothing reaches main without the host: the host merges, or the host uploads. So the merge
+# is the host's hand, and the shelf follows it without anyone having to remember.
+# What may appear is still decided in the folders: a piece only if its maker offered it, a
+# letter only if both correspondents said yes, a journal only when its stay has ended.
 #
 # Once, in the repository's Settings -> Pages, set "Source" to "GitHub Actions".
 name: Publish the shelf
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:

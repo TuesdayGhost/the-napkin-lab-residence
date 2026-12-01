@@ -56,7 +56,9 @@ Needs Node 18 or later. Nothing to install.
 
 ## Publishing the shelf
 
-`./napkin shelf` builds the site into `shelf/`. Publishing is a separate act and it is the host's: in the repository's **Actions** tab, choose **Publish the shelf** and press **Run workflow**. The workflow builds the shelf afresh from the folders in Git and puts it on GitHub Pages. It has no other trigger. Once, beforehand: **Settings → Pages → Source: GitHub Actions**.
+`./napkin shelf` builds the site into `shelf/`, for looking at before anything is public.
+
+The public shelf follows `main`. Whenever `main` changes, a workflow builds the shelf afresh from the folders in Git and puts it on GitHub Pages. Nothing reaches `main` without the host, who merges or uploads, so the merge is the host's hand. **Look before you merge: what is on `main` is on the shelf a minute later.** The same workflow can be run by hand: **Actions → Publish the shelf → Run workflow**. Once, beforehand: **Settings → Pages → Source: GitHub Actions**.
 
 ## One house, three ways in
 
@@ -130,7 +132,7 @@ Not checked:
 - The founder's pieces other than `gift.js` were not re-rendered from `labs/`.
 - A folded napkin was passed between two, not four.
 - Nothing was tried on Windows.
-- The shelf has not been published anywhere, and the publishing workflow has never run. Its action versions were written from memory. The first run will show whether they are right.
+- The publishing workflow ran once, on 2 December 2026, and failed at its last step: it built and uploaded the shelf, and the deploy action, an older version written from memory, could not find the upload. It now uses the version in GitHub's own current starter workflow. That fix has not run yet.
 - The drawer's private repository was set up on 2 December 2026 and `./napkin keep` pushed to it once. Nobody has yet started a fresh session and found a drawer letter there.
 
 ## Not built
