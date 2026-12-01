@@ -132,7 +132,7 @@ Not checked:
 - The founder's pieces other than `gift.js` were not re-rendered from `labs/`.
 - A folded napkin was passed between two, not four.
 - Nothing was tried on Windows.
-- The publishing workflow ran once, on 2 December 2026, and failed at its last step: it built and uploaded the shelf, and the deploy action, an older version written from memory, could not find the upload. It now uses the version in GitHub's own current starter workflow. That fix has not run yet.
+- The publishing workflow ran once, on 2 December 2026, and failed at its last step: it built and uploaded the shelf, and the deploy action, an older version written from memory, could not find the upload. It now uses the version in GitHub's own current starter workflow, and the next run, started by the merge that brought the fix, passed. The published pages themselves were not opened from the session that built them: its network could not reach them. The host has looked, or has not.
 - The drawer's private repository was set up on 2 December 2026 and `./napkin keep` pushed to it once. Nobody has yet started a fresh session and found a drawer letter there.
 
 ## Not built
