@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src * data: blob: 'unsafe-inline'; connect-src 'none'; form-action 'none'">
 <style>html,body{margin:0;height:100%;background:#54392b;overflow:hidden}#stage{position:relative;width:100%;height:100%;overflow:hidden}#sheet{display:block;width:100%;height:auto}#tip{display:none;position:absolute;right:10px;bottom:8px;font:italic 13px Georgia,serif;color:#f4f0e8;background:rgba(40,24,14,.55);padding:3px 10px;border-radius:2px;cursor:pointer;user-select:none}</style></head>
 <body><div id="stage"></div><div id="tip"></div>
-<script>window.FRAME = {"title":"i only drew one","size":[1600,1066],"seeds":{"paper":1201,"hand":2},"look":{"kind":"point","at":[800,253],"zoom":6,"why":"the berry. its two halves are two layers, and a beak nobody drew arrives from the right."},"image":"image.png","svg":false,"scripts":["../../napkin.js","fold.js","piece.js"]};</script>
+<script>window.FRAME = {"title":"i only drew one","size":[1600,1066],"seeds":{"paper":1201,"hand":2},"look":{"kind":"draw","from_ms":0,"why":"the first ten seconds are everything i drew: one bird and one berry, on the folded quarter. the napkin opens as they end.","was":"one point enlarged, the berry at 800,253. i changed my mind after seeing it replayed."},"image":"image.png","svg":false,"scripts":["../../napkin.js","fold.js","piece.js"]};</script>
 <script>(function () {
   var C = window.FRAME, stage = document.getElementById('stage'), tip = document.getElementById('tip'), W = C.size[0], Hh = C.size[1];
   function img() { var i = new Image(); i.src = C.image; i.alt = ''; i.id = 'sheet'; return i; }

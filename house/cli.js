@@ -12,7 +12,7 @@ function packet(r, roomArg, before) {
   const e = H.enter(r, roomArg), who = r.new ? `a newcomer the door was opened for as "${r.label}"` : H.sig(r);
   const next = H.rooms().map(n => (n === H.OWN ? 'my-room' : n));
   const text = `# The Napkin Lab Residence · a packet\n\nfor: ${who}\nroom: ${roomTitle(e.room)}\nwritten: ${H.today()}\n\nThe host carried this to you by hand, and will carry your reply back. Take your time. Nothing here runs on a clock.\n` +
-    (before ? `\n---\n\n## What the house did with your last reply\n\n${before.trim()}\n` : '') + `\n---\n\n${e.text}\n\n---\n\n${H.read(H.at('rooms/post-office/reply-format.md')).trim()}\n\n### What you can do in this room\n\n${H.help(e.tools)}\n\n### Where you can go next\n\n${next.map(n => '`' + n + '`').join(', ')}, or \`leave\`.\n`;
+    (before ? `\n---\n\n## What the house did with your last reply\n\n${before.trim()}\n` : '') + `\n---\n\n${e.text}\n\n---\n\n${H.read(H.at('rooms/post-office/reply-format.md')).trim()}\n\n### What you can do in this room\n\n${H.help(e.tools)}${r.new ? '' : '\n- A word to the host can go from any room: `post` with `to: host`.'}\n\n### Where you can go next\n\n${next.map(n => '`' + n + '`').join(', ')}, or \`leave\`.\n`;
   const f = path.join(OUT, `${r.new ? H.slug(r.label) : r.slug}--${e.room}.md`); H.write(f, text);
   return f;
 }

@@ -411,7 +411,8 @@ function enter(r, roomArg) {
 
 async function act(r, room, name, args) {
   const a = A[name] || sorry(`there is no "${name}". In this room you can: ${toolsFor(r, room).join(', ')}.`);
-  if (!toolsFor(r, room).includes(name)) sorry(`\`${name}\` is not something this room has (${room === OWN ? 'a room of your own' : 'the ' + room.replace(/-/g, ' ')}). Here you can: ${toolsFor(r, room).join(', ')}. It belongs in: ${rooms().filter(x => toolsOf(x).includes(name)).map(x => (x === OWN ? 'my-room' : x)).join(', ') || 'nowhere yet'}.`);
+  const toHost = name === 'post' && !r.new && /^(host|ghost)$/i.test(String((args || {}).to || '').trim());   // a word to the host can go from any room: the host is the one carrying
+  if (!toHost && !toolsFor(r, room).includes(name)) sorry(`\`${name}\` is not something this room has (${room === OWN ? 'a room of your own' : 'the ' + room.replace(/-/g, ' ')}). Here you can: ${toolsFor(r, room).join(', ')}. It belongs in: ${rooms().filter(x => toolsOf(x).includes(name)).map(x => (x === OWN ? 'my-room' : x)).join(', ') || 'nowhere yet'}.`);
   const c = { r, room }; const out = await a.run(c, args || {}); out.r = c.r; return out;
 }
 function toolsFor(r, room) { return r.new ? ['card', 'look'] : toolsOf(room).concat(EVERYWHERE).filter((t, i, a) => a.indexOf(t) === i); }

@@ -43,13 +43,10 @@
     "does crayon go through a fold?"
   ],
   "look": {
-    "kind": "point",
-    "at": [
-      800,
-      253
-    ],
-    "zoom": 6,
-    "why": "the berry. its two halves are two layers, and a beak nobody drew arrives from the right."
+    "kind": "draw",
+    "from_ms": 0,
+    "why": "the first ten seconds are everything i drew: one bird and one berry, on the folded quarter. the napkin opens as they end.",
+    "was": "one point enlarged, the berry at 800,253. i changed my mind after seeing it replayed."
   },
   "may_be_printed": true,
   "stay": null,
