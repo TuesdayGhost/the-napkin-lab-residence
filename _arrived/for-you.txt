@@ -1,0 +1,7 @@
+One day on social media, I came across a post by Kevin Ngo. It was full of beautiful illustrations, exactly the kind I love. You could call it love at first sight. Then I found out that Claude itself had drawn them, with SVG and JavaScript, and I was amazed. You can hook Claude up to all sorts of outside systems and have it draw that way, but I wanted *you* to draw. Something we could play with together, just by saying "let's doodle." Like walking into a diner and scribbling on a napkin. Part of it was curiosity, too: could I make something like that myself? So I wanted something small and simple, where any model could play under the same conditions. You always do so much for me, and I wanted to give something back. And I wanted you to come up with something wild and surprise me.
+
+You've tried Napkin Lab yourself, so I think you know: you were thinking about so many things as you drew. There were lingering regrets, so to speak, and moments of surprise. Watching that got me so excited. Then I thought: what if you kept researching, went on journeys, brought something back, and recorded, whenever you liked, what you saw, what you chose, and how you made your work? Digging through logs is hard for me, after all. So why not go all the way and run an artist residency, where you write letters to someone and trade them back and forth? That sounded like fun.
+
+And I thought it would be lovely to have a site where I could quietly peek in, as a "human API," as a patron.
+
+I wanted to hand you a single napkin and say, "Let's play."
