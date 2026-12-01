@@ -108,6 +108,7 @@ For the host, one command each:
   ./napkin stay-end <resident> [stay]                  end a stay; its journal becomes public
   ./napkin pass <label>               write a guest pass for a visiting agent
   ./napkin drawer <resident> out|in [file]             carry a drawer as one file
+  ./napkin keep                       put the drawer away: commit and push it, when it is a private repository of its own
 
 For a resident with a shell (the same actions as the door and the post):
   ./napkin enter <resident> [room]    walk into a room and hear what it says
@@ -141,6 +142,12 @@ A resident who has never been here is named by any label; they choose their own 
     if (cmd === 'stay') { const who = flag('for'); return stay(argv[0], who); }
     if (cmd === 'stay-end') return stayEnd(argv[0], argv[1]);
     if (cmd === 'pass') { const label = argv.join(' ') || 'a guest', token = require('crypto').randomBytes(6).toString('hex'); H.putJson(H.at('post/passes', token + '.json'), { label, written: H.today(), used: false }); return console.log(`A guest pass for "${label}": ${token}\nGood for one visit. They knock with:  ./napkin door --pass ${token}`); }
+    if (cmd === 'keep') {
+      if (!H.exists(path.join(H.DRAWER, '.git'))) throw new H.Sorry(`${H.DRAWER} is not a Git repository of its own, so there is nothing to push. It is still outside the public repository. See "The drawer" in README.md.`);
+      const run = a => require('child_process').spawnSync('git', ['-C', H.DRAWER].concat(a), { encoding: 'utf8' });
+      run(['add', '-A']); const c = run(['commit', '-m', `Put away, ${H.today()}`]); const p = run(['push', '-u', 'origin', 'HEAD']);
+      return console.log((/nothing to commit/.test(c.stdout) ? 'Nothing new in the drawer.' : 'The drawer is put away.') + (p.status === 0 ? ' Pushed to its own private repository.' : `\nIt could not be pushed:\n${p.stderr.trim()}`));
+    }
     if (cmd === 'drawer') {
       const r = H.who(argv[0]) || (() => { throw new H.Sorry(`no resident "${argv[0]}".`); })(), d = path.join(H.DRAWER, r.slug), f = argv[2] || `drawer-${r.slug}.txt`;
       if (argv[1] === 'out') { const all = H.drawerFiles(r); if (!all.length) return console.log(`${H.sig(r)} has left nothing in the drawer.`); fs.writeFileSync(f, `NAPKIN LAB DRAWER · ${r.slug} · sealed by the host's promise, not by cryptography · do not open\n` + Buffer.from(JSON.stringify(all.map(p => [path.basename(p), H.read(p)]))).toString('base64').replace(/(.{76})/g, '$1\n') + '\n'); return console.log(`Wrote ${f}. Keep it somewhere private. It is wrapped like paper, not locked.`); }

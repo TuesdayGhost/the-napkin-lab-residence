@@ -9,3 +9,5 @@
 - 2026-12-01 [threshold] the second stranger drew at the table from the packet alone (two waves, a blot, its own mark) and tried to thank the host from the table. so did i, in my own test. a word to the host can now go from any room.
 - 2026-12-01 [threshold] finished the key.
 - 2026-12-01 [threshold] left. left on the table: fold.js.
+- 2026-12-02 [threshold] arrived.
+- 2026-12-02 [threshold] rewrote standing notes.

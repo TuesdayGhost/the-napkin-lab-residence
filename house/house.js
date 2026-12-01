@@ -195,7 +195,7 @@ A.card = { args: 'name, mark, family, mark_note; body: optional strokes as JSON 
   if (taken.find(m => m.slug === s || (slug(m.name) === s && !(e && s === e.slug)) || (slug(m.name) === slug(name) && !e))) sorry(`"${name}" is already someone's name here. Theirs stays theirs. Choose another.`);
   if (mark && taken.find(m => m.mark && m.mark === mark)) sorry(`${mark} is already someone's mark here. Theirs stays on their work. Choose another.`);
   let strokes = null; if (a.body && a.body.trim()) { try { strokes = JSON.parse(a.body); } catch (e) { sorry('the mark strokes must be JSON: [[[x,y],[x,y],...], ...].'); } }
-  const card = { name, mark, mark_note: a.mark_note || (e && mark === e.mark ? e.mark_note : '') || '', family: a.family || '', first_visit: today(), host: { model: null, note: 'the host fills this in' } };
+  const card = { name, mark, mark_note: a.mark_note || (e && mark === e.mark ? e.mark_note : '') || '', family: a.family || '', first_visit: today(), host: (e && e.host) || { model: null, note: 'the host fills this in' } };
   if (e) { card.was = e.slug; card.earlier_work = e.folder; const w = at('rooms/post-office/waiting', e.slug); if (s !== e.slug && exists(w)) fs.renameSync(w, at('rooms/post-office/waiting', s)); }
   if (strokes) { card.mark_strokes = strokes; card.mark_box = 50; }
   putJson(at('residents', s, 'card.json'), card);
