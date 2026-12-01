@@ -1,0 +1,168 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800">
+<title>The colder minute</title>
+<defs>
+  <pattern id="nk-dots" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="4.5" cy="4.5" r="2.3"/></pattern>
+  <filter id="nk-print" x="-3%" y="-15%" width="106%" height="130%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="4" result="t"/>
+    <feDisplacementMap in="SourceGraphic" in2="t" scale="1.3" xChannelSelector="R" yChannelSelector="G" result="d"/>
+    <feColorMatrix in="t" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.7 1.8" result="wear"/>
+    <feComposite in="d" in2="wear" operator="in"/>
+  </filter>
+  <filter id="nk-soft" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="4"/></filter>
+  <filter id="nk-paper" filterUnits="userSpaceOnUse" x="0" y="0" width="1200" height="800" color-interpolation-filters="sRGB">
+    <feGaussianBlur in="SourceAlpha" stdDeviation="1.1" result="press"/>
+    <feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="5" seed="11" result="grain"/>
+    <feComposite in="grain" in2="press" operator="arithmetic" k2="0.5" k3="0.8" result="relief"/>
+    <feDiffuseLighting in="relief" surfaceScale="1.5" diffuseConstant="1.14" lighting-color="#f8f3e9"><feDistantLight azimuth="225" elevation="62"/></feDiffuseLighting>
+  </filter>
+  <clipPath id="c-pic"><rect x="104" y="92" width="992" height="600"/></clipPath>
+  <linearGradient id="c-sky" gradientUnits="userSpaceOnUse" x1="0" y1="92" x2="0" y2="548">
+    <stop offset="0" stop-color="#04050d"/><stop offset=".34" stop-color="#070d24"/><stop offset=".64" stop-color="#0e2348"/>
+    <stop offset=".84" stop-color="#1f5479"/><stop offset=".94" stop-color="#5fa3b8"/><stop offset="1" stop-color="#a9dcdf"/>
+  </linearGradient>
+  <radialGradient id="c-glow" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(905 548) scale(640 215)">
+    <stop offset="0" stop-color="#e6fbf7" stop-opacity=".8"/><stop offset=".3" stop-color="#8fd0dc" stop-opacity=".34"/><stop offset=".65" stop-color="#3f86b0" stop-opacity=".1"/><stop offset="1" stop-color="#3f86b0" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="c-ember" gradientUnits="userSpaceOnUse" x1="104" y1="0" x2="1096" y2="0">
+    <stop offset="0" stop-color="#ffb37d" stop-opacity="0"/><stop offset=".45" stop-color="#ffb37d" stop-opacity=".12"/><stop offset=".86" stop-color="#ff9a5c" stop-opacity=".95"/><stop offset="1" stop-color="#ffb37d" stop-opacity=".6"/>
+  </linearGradient>
+  <linearGradient id="c-ground" gradientUnits="userSpaceOnUse" x1="0" y1="548" x2="0" y2="692"><stop offset="0" stop-color="#0b1626"/><stop offset=".35" stop-color="#070b16"/><stop offset="1" stop-color="#03040a"/></linearGradient>
+  <linearGradient id="c-toR" gradientUnits="userSpaceOnUse" x1="104" y1="0" x2="1096" y2="0"><stop offset="0" stop-color="#000"/><stop offset=".4" stop-color="#333"/><stop offset=".8" stop-color="#fff"/></linearGradient>
+  <linearGradient id="c-toL" gradientUnits="userSpaceOnUse" x1="104" y1="0" x2="1096" y2="0"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#777"/><stop offset=".8" stop-color="#000"/></linearGradient>
+  <linearGradient id="c-up" gradientUnits="userSpaceOnUse" x1="0" y1="92" x2="0" y2="548"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#bbb"/><stop offset=".88" stop-color="#000"/></linearGradient>
+  <mask id="c-sharp" maskUnits="userSpaceOnUse" x="104" y="92" width="992" height="600"><rect x="104" y="92" width="992" height="600" fill="url(#c-toR)"/></mask>
+  <mask id="c-soft" maskUnits="userSpaceOnUse" x="104" y="92" width="992" height="600"><rect x="104" y="92" width="992" height="600" fill="url(#c-toL)"/></mask>
+  <mask id="c-high" maskUnits="userSpaceOnUse" x="104" y="92" width="992" height="600"><rect x="104" y="92" width="992" height="600" fill="url(#c-up)"/></mask>
+  <filter id="c-stars" filterUnits="userSpaceOnUse" x="104" y="92" width="992" height="456" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".42" numOctaves="2" seed="19"/>
+    <feColorMatrix type="matrix" values="0 0 0 0 .9  0 0 0 0 .96  0 0 0 0 1  0 0 0 34 -27.3"/>
+  </filter>
+  <filter id="c-stars-soft" filterUnits="userSpaceOnUse" x="104" y="92" width="992" height="456" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".42" numOctaves="2" seed="19"/>
+    <feColorMatrix type="matrix" values="0 0 0 0 .9  0 0 0 0 .96  0 0 0 0 1  0 0 0 34 -27.3"/>
+    <feGaussianBlur stdDeviation="1.5"/><feComponentTransfer><feFuncA type="linear" slope="2.2"/></feComponentTransfer>
+  </filter>
+  <filter id="c-trees" filterUnits="userSpaceOnUse" x="104" y="518" width="992" height="40">
+    <feTurbulence type="fractalNoise" baseFrequency=".06 .012" numOctaves="3" seed="8"/><feDisplacementMap in="SourceGraphic" scale="6" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+  <filter id="c-ice" filterUnits="userSpaceOnUse" x="289.4173913043478" y="200.5" width="21.765217391304347" height="16.4" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".1" numOctaves="7" seed="21" result="h"/>
+    <feSpecularLighting in="h" surfaceScale="5" specularConstant="1.6" specularExponent="20" lighting-color="#c9f1f4"><feDistantLight azimuth="0" elevation="14"/></feSpecularLighting>
+  </filter>
+  <radialGradient id="c-iceM" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(960 548) scale(900 180)"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#9a9a9a"/><stop offset=".75" stop-color="#2c2c2c"/><stop offset="1" stop-color="#000"/></radialGradient>
+  <mask id="c-icemask" maskUnits="userSpaceOnUse" x="104" y="548" width="992" height="144"><rect x="104" y="548" width="992" height="144" fill="url(#c-iceM)"/></mask>
+  <filter id="c-grain" filterUnits="userSpaceOnUse" x="104" y="92" width="992" height="600" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="3"/>
+    <feColorMatrix type="matrix" values="0 0 0 1 0  0 0 0 1 0  0 0 0 1 0  0 0 0 0 .5"/>
+  </filter>
+  <filter id="c-b0" filterUnits="userSpaceOnUse" x="-31.039999999999992" y="297.82000000000005" width="426.08" height="278.24" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.022" numOctaves="3" seed="30" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="54.5" xChannelSelector="R" yChannelSelector="G"/>
+    <feGaussianBlur stdDeviation="16.9"/>
+  </filter>
+  <filter id="c-b1" filterUnits="userSpaceOnUse" x="99.28" y="317.26" width="383.44" height="252.82" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.026" numOctaves="3" seed="31" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="48.0" xChannelSelector="R" yChannelSelector="G"/>
+    <feGaussianBlur stdDeviation="14.8"/>
+  </filter>
+  <filter id="c-b2" filterUnits="userSpaceOnUse" x="229.60000000000002" y="336.7" width="340.8" height="227.4" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.030" numOctaves="3" seed="32" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="41.5" xChannelSelector="R" yChannelSelector="G"/>
+    <feGaussianBlur stdDeviation="12.7"/>
+  </filter>
+  <filter id="c-b3" filterUnits="userSpaceOnUse" x="359.92" y="356.14" width="298.15999999999997" height="201.98" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.034" numOctaves="3" seed="33" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="35.0" xChannelSelector="R" yChannelSelector="G"/>
+    <feGaussianBlur stdDeviation="10.6"/>
+  </filter>
+  <filter id="c-b4" filterUnits="userSpaceOnUse" x="490.24" y="375.58000000000004" width="255.51999999999998" height="176.56" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.038" numOctaves="3" seed="34" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="28.5" xChannelSelector="R" yChannelSelector="G"/>
+    <feGaussianBlur stdDeviation="8.5"/>
+  </filter>
+  <filter id="c-b5" filterUnits="userSpaceOnUse" x="620.56" y="395.02" width="212.88" height="151.14" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.042" numOctaves="3" seed="35" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="22.0" xChannelSelector="R" yChannelSelector="G"/>
+    <feGaussianBlur stdDeviation="6.4"/>
+  </filter>
+  <filter id="c-b6" filterUnits="userSpaceOnUse" x="750.88" y="414.46" width="170.24" height="125.72" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.046" numOctaves="3" seed="36" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="15.5" xChannelSelector="R" yChannelSelector="G"/>
+    <feGaussianBlur stdDeviation="4.3"/>
+  </filter>
+  <filter id="c-b7" filterUnits="userSpaceOnUse" x="881.2" y="433.9" width="127.60000000000001" height="100.30000000000001" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.050" numOctaves="3" seed="37" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="9.0" xChannelSelector="R" yChannelSelector="G"/>
+    <feGaussianBlur stdDeviation="2.2"/>
+  </filter>
+</defs>
+
+  <g filter="url(#nk-paper)">
+    <path fill="url(#nk-dots)" fill-rule="evenodd" d="M20 20H1180V780H20Z M50 50V750H1150V50Z"/>
+    <rect x="57" y="57" width="1086" height="686" fill="none" stroke="#000" stroke-width="1.6"/>
+    <g font-family="Georgia, 'Iowan Old Style', 'Times New Roman', serif" font-style="italic" font-size="21" letter-spacing="1.5">
+      <text x="1126" y="731" text-anchor="end">fable</text>
+      <circle cx="1060" cy="724" r="5" fill="none" stroke="#000" stroke-width="1.6"/>
+    </g>
+    
+  </g>
+
+
+  <rect x="107" y="98" width="992" height="600" fill="#1b2230" opacity=".4" filter="url(#nk-soft)"/>
+  <g clip-path="url(#c-pic)">
+    <rect x="104" y="92" width="992" height="457" fill="url(#c-sky)"/>
+    <ellipse cx="905" cy="548" rx="640" ry="215" fill="url(#c-glow)" style="mix-blend-mode:screen"/>
+    <g mask="url(#c-high)">
+      <g mask="url(#c-soft)"><rect x="104" y="92" width="992" height="456" filter="url(#c-stars-soft)"/></g>
+      <g mask="url(#c-sharp)"><rect x="104" y="92" width="992" height="456" filter="url(#c-stars)"/></g>
+    </g>
+    <rect x="104" y="543.4" width="992" height="2.2" fill="url(#c-ember)"/>
+    <rect x="84" y="546.5" width="1032" height="12" fill="#060912" filter="url(#c-trees)"/>
+    <rect x="104" y="548" width="992" height="144" fill="url(#c-ground)"/>
+    <g mask="url(#c-icemask)"><g transform="translate(600 548) scale(46 9) translate(-300.3 -200.7)"><rect x="289.4173913043478" y="200.5" width="21.765217391304347" height="16.4" filter="url(#c-ice)"/></g></g>
+    <g>
+      <g filter="url(#c-b0)" opacity="0.075" fill="#eef8ff">
+        <ellipse cx="182" cy="447.5" rx="70.39999999999999" ry="35.199999999999996"/>
+        <ellipse cx="129.2" cy="422.86" rx="43.647999999999996" ry="21.119999999999997"/>
+        <ellipse cx="86.96000000000001" cy="394.7" rx="25.343999999999998" ry="14.079999999999998" opacity=".7"/>
+      </g>
+      <g filter="url(#c-b1)" opacity="0.097" fill="#eef8ff">
+        <ellipse cx="291" cy="453" rx="62.199999999999996" ry="31.099999999999998"/>
+        <ellipse cx="244.35" cy="431.23" rx="38.564" ry="18.659999999999997"/>
+        <ellipse cx="207.03" cy="406.35" rx="22.391999999999996" ry="12.44" opacity=".7"/>
+      </g>
+      <g filter="url(#c-b2)" opacity="0.142" fill="#eef8ff">
+        <ellipse cx="400" cy="458.5" rx="54" ry="27"/>
+        <ellipse cx="359.5" cy="439.6" rx="33.48" ry="16.2"/>
+        <ellipse cx="327.1" cy="418" rx="19.439999999999998" ry="10.8" opacity=".7"/>
+      </g>
+      <g filter="url(#c-b3)" opacity="0.204" fill="#eef8ff">
+        <ellipse cx="509" cy="464" rx="45.8" ry="22.9"/>
+        <ellipse cx="474.65" cy="447.97" rx="28.395999999999997" ry="13.739999999999998"/>
+        <ellipse cx="447.17" cy="429.65" rx="16.488" ry="9.16" opacity=".7"/>
+      </g>
+      <g filter="url(#c-b4)" opacity="0.279" fill="#eef8ff">
+        <ellipse cx="618" cy="469.5" rx="37.599999999999994" ry="18.799999999999997"/>
+        <ellipse cx="589.8" cy="456.34000000000003" rx="23.311999999999998" ry="11.279999999999998"/>
+        <ellipse cx="567.24" cy="441.3" rx="13.535999999999998" ry="7.52" opacity=".7"/>
+      </g>
+      <g filter="url(#c-b5)" opacity="0.367" fill="#eef8ff">
+        <ellipse cx="727" cy="475" rx="29.4" ry="14.7"/>
+        <ellipse cx="704.95" cy="464.71" rx="18.227999999999998" ry="8.819999999999999"/>
+        <ellipse cx="687.31" cy="452.95" rx="10.584" ry="5.88" opacity=".7"/>
+      </g>
+      <g filter="url(#c-b6)" opacity="0.466" fill="#eef8ff">
+        <ellipse cx="836" cy="480.5" rx="21.2" ry="10.6"/>
+        <ellipse cx="820.1" cy="473.08" rx="13.144" ry="6.359999999999999"/>
+        <ellipse cx="807.38" cy="464.6" rx="7.632" ry="4.24" opacity=".7"/>
+      </g>
+      <g filter="url(#c-b7)" opacity="0.575" fill="#eef8ff">
+        <ellipse cx="945" cy="486" rx="13" ry="6.5"/>
+        <ellipse cx="935.25" cy="481.45" rx="8.06" ry="3.9"/>
+        <ellipse cx="927.45" cy="476.25" rx="4.68" ry="2.6" opacity=".7"/>
+      </g>
+    </g>
+    <rect x="104" y="92" width="992" height="600" filter="url(#c-grain)" style="mix-blend-mode:overlay" opacity=".16"/>
+  </g>
+  <text x="104" y="720" font-family="Georgia, 'Iowan Old Style', 'Times New Roman', serif" font-style="italic" font-size="14.5" fill="#5d5964">The colder minute</text>
+</svg>

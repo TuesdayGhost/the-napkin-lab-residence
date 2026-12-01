@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Napkin Lab</title>
+<style>
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: radial-gradient(120% 90% at 30% 20%, #6b4f3c 0%, #54392b 55%, #3d281e 100%);
+    display: grid; place-items: center; overflow: hidden;
+    -webkit-user-select: none; user-select: none;
+  }
+  canvas {
+    display: block; touch-action: none; cursor: crosshair;
+    filter: drop-shadow(0 2px 1px rgba(20, 8, 0, .35)) drop-shadow(0 14px 22px rgba(20, 8, 0, .35));
+    transition: transform .45s cubic-bezier(.5, -0.3, .8, .4), opacity .45s;
+  }
+  canvas.away { transform: translate(60vw, -30vh) rotate(38deg) scale(.6); opacity: 0; }
+  canvas.arriving { transition: none; transform: translate(-8vw, -110vh) rotate(-9deg); opacity: 1; }
+</style>
+</head>
+<body>
+<canvas id="napkin" aria-label="A paper napkin ruled like a notebook. Draw on it with five instruments; a ghost is hidden in the paper."></canvas>
+<script src="napkin.js"></script>
+<script src="notebook.js"></script>
+<script>
+(function () {
+  const canvas = document.getElementById('napkin');
+  let lab, present, last = performance.now(), lastMove = 0;
+
+  function fresh(seed) {
+    const W = Math.round(Math.max(820, Math.min(innerWidth - 36, 1360)));
+    const H = Math.round(Math.max(600, Math.min(innerHeight - 36, 860)));
+    lab = createLab(Napkin, W, H, seed, {
+      fresh: () => {                       // flick the old napkin off the table, drop a new one
+        canvas.classList.add('away');
+        setTimeout(() => {
+          fresh((Math.random() * 1e6) | 0);
+          canvas.classList.remove('away'); canvas.classList.add('arriving');
+          requestAnimationFrame(() => requestAnimationFrame(() => canvas.classList.remove('arriving')));
+        }, 430);
+      },
+      open: url => { location.href = url; },
+    });
+    present = Napkin.mount(canvas, lab.paper);
+    // if the window is smaller than the napkin, scale the element, not the simulation
+    const k = Math.min(1, (innerWidth - 16) / W, (innerHeight - 16) / H);
+    canvas.style.width = W * k + 'px'; canvas.style.height = H * k + 'px';
+    window.lab = lab;
+  }
+  const pos = e => {
+    const r = canvas.getBoundingClientRect();
+    return [(e.clientX - r.left) * canvas.width / r.width, (e.clientY - r.top) * canvas.height / r.height];
+  };
+  canvas.addEventListener('pointerdown', e => {
+    canvas.setPointerCapture(e.pointerId);
+    const [x, y] = pos(e); lastMove = e.timeStamp;
+    lab.down(x, y, e.pointerType === 'pen' ? e.pressure : 0);
+  });
+  canvas.addEventListener('pointermove', e => {
+    const list = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+    for (const ev of (list.length ? list : [e])) {
+      const [x, y] = pos(ev), dt = Math.max(1, ev.timeStamp - lastMove); lastMove = ev.timeStamp;
+      lab.move(x, y, dt, ev.pointerType === 'pen' ? ev.pressure : 0);
+    }
+  });
+  const lift = () => lab.up();
+  canvas.addEventListener('pointerup', lift);
+  canvas.addEventListener('pointercancel', lift);
+
+  function frame(now) {
+    const dt = Math.min(50, now - last); last = now;
+    lab.tick(dt);
+    present();
+    requestAnimationFrame(frame);
+  }
+  fresh((Math.random() * 1e6) | 0);
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

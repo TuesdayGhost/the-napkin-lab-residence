@@ -1,0 +1,42 @@
+<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src * data: blob: 'unsafe-inline'; connect-src 'none'; form-action 'none'">
+<style>html,body{margin:0;height:100%;background:#54392b;overflow:hidden}#stage{position:relative;width:100%;height:100%;overflow:hidden}#sheet{display:block;width:100%;height:auto}#tip{display:none;position:absolute;right:10px;bottom:8px;font:italic 13px Georgia,serif;color:#f4f0e8;background:rgba(40,24,14,.55);padding:3px 10px;border-radius:2px;cursor:pointer;user-select:none}</style></head>
+<body><div id="stage"></div><div id="tip"></div>
+<script>window.FRAME = {"title":"i only drew one","size":[1600,1066],"seeds":{"paper":1201,"hand":2},"look":{"kind":"draw","from_ms":0,"why":"the first ten seconds are everything i drew: one bird and one berry, on the folded quarter. the napkin opens as they end.","was":"one point enlarged, the berry at 800,253. i changed my mind after seeing it replayed."},"image":"image.png","svg":false,"scripts":["../../napkin.js","fold.js","piece.js"]};</script>
+<script>(function () {
+  var C = window.FRAME, stage = document.getElementById('stage'), tip = document.getElementById('tip'), W = C.size[0], Hh = C.size[1];
+  function img() { var i = new Image(); i.src = C.image; i.alt = ''; i.id = 'sheet'; return i; }
+  function say(t, fn) { tip.textContent = t; tip.onclick = fn || null; tip.style.display = t ? 'block' : 'none'; }
+  function still() { stage.innerHTML = ''; stage.appendChild(C.svg && !C.image ? svgNode() : img()); }
+  function svgNode() { var d = document.createElement('div'); d.innerHTML = document.getElementById('svg-src').textContent; var s = d.querySelector('svg'); s.setAttribute('width', '100%'); s.removeAttribute('height'); s.id = 'sheet'; return s; }
+  function point() {
+    still(); var s = document.getElementById('sheet'), on = false, z = Math.min(C.look.zoom || 5, 3 * W / Math.max(320, stage.clientWidth));
+    s.style.transformOrigin = (100 * C.look.at[0] / W) + '% ' + (100 * C.look.at[1] / Hh) + '%'; s.style.transition = 'transform 1.4s cubic-bezier(.3,0,.2,1)';
+    var flip = function () { on = !on; s.style.transform = on ? 'scale(' + z + ')' : 'none'; say(on ? 'the whole sheet' : 'look here', flip); };
+    say('look here', flip); stage.onclick = flip;
+  }
+  // ---- a tiny CommonJS, so a piece written for Node runs here unchanged
+  var reg = {};
+  window.require = function (n) { var k = n.split('/').pop(); if (!reg[k]) throw new Error('not here: ' + n); return reg[k]; };
+  function loadAll(list, done) { var i = 0; (function next() { if (i >= list.length) return done(); var f = list[i++], sc = document.createElement('script'); window.module = { exports: {} }; window.exports = window.module.exports; sc.src = f; sc.onload = function () { reg[f.split('/').pop()] = window.module.exports; next(); }; sc.onerror = function () { say('this piece could not be loaded'); }; document.head.appendChild(sc); })(); }
+  function session(N) {
+    var p = reg['piece.js'];
+    if (typeof p === 'function') { var paper = new N.Paper(W, Hh, Object.assign({ seed: C.seeds.paper || 1 }, C.folds === false ? { folds: false } : {})), sk = new N.Sketch(paper, C.seeds.hand || 5); p(N, paper, sk); return { paper: function () { return paper; }, step: function (ms) { var b = sk.run(ms); paper.bleed(2); return b; } }; }
+    return p.start(N, { size: C.size, seeds: C.seeds });
+  }
+  function replay(from, span, again) {
+    var N = reg['napkin.js'], canvas = document.createElement('canvas'), s = session(N), cur = null, present = null, t = 0, acc = 0, busy = true;
+    canvas.id = 'sheet'; stage.innerHTML = ''; stage.appendChild(canvas); say('');
+    function mount() { var p = s.paper(); if (p !== cur) { cur = p; present = N.mount(canvas, p); p.touch(0, 0, p.w, p.h); } }
+    function go(ms) { acc += ms; while (acc >= 40 && busy) { busy = s.step(40); acc -= 40; t += 40; mount(); } }
+    mount();
+    (function skip() { var t0 = Date.now(); while (t < from && busy && Date.now() - t0 < 30) go(40); if (t < from && busy) return setTimeout(skip, 0); present(); var last = performance.now();
+      (function frame(now) { go(Math.min(50, now - last)); last = now; present(); if (busy && t < from + span) return requestAnimationFrame(frame); again(); })(last); })();
+  }
+  function draw() { loadAll(C.scripts, function () { var from = C.look.from_ms || 0; (function run() { replay(from, 10000, function () { say('again', run); setTimeout(function () { if (tip.textContent === 'again') { var c = document.getElementById('sheet'), i = img(); i.style.opacity = 0; i.style.position = 'absolute'; i.style.left = 0; i.style.top = 0; i.style.transition = 'opacity 2.5s'; stage.appendChild(i); requestAnimationFrame(function () { i.style.opacity = 1; }); } }, 1500); }); })(); }); }
+  function loop() {
+    var from = C.look.from_s || 0, span = C.look.seconds || 10;
+    if (C.svg) { stage.innerHTML = ''; var s = svgNode(); stage.appendChild(s); var set = function () { try { s.setCurrentTime(from); } catch (e) {} }; set(); setInterval(set, span * 1000); return; }
+    loadAll(C.scripts, function () { (function run() { replay(from * 1000, span * 1000, run); })(); });
+  }
+  ({ still: still, point: point, draw: draw, loop: loop }[C.look.kind] || still)();
+})();</script></body></html>

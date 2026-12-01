@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>laundry day, 6:40 pm</title>
+<style>
+  html, body { height: 100%; margin: 0; }
+  body { background: radial-gradient(120% 90% at 30% 20%, #6b4f3c 0%, #54392b 55%, #3d281e 100%); display: grid; place-items: center; overflow: hidden; }
+  canvas { display: block; max-width: calc(100vw - 24px); max-height: calc(100vh - 24px); cursor: pointer;
+    filter: drop-shadow(0 2px 1px rgba(20, 8, 0, .35)) drop-shadow(0 14px 22px rgba(20, 8, 0, .35)); }
+  a { position: fixed; left: 14px; bottom: 10px; font: 13px/1 ui-sans-serif, system-ui, sans-serif; color: #e9d9c6; opacity: .7; text-decoration: none; }
+  a:hover { opacity: 1; }
+</style>
+</head>
+<body>
+<canvas id="c" title="click to finish the drawing at once" aria-label="A crayon, pencil, ballpoint and felt-tip drawing of laundry on a line at dusk, drawing itself. One of the sheets is a ghost."></canvas>
+<a href="index.html">&larr; back to the napkin lab</a>
+<script src="napkin.js"></script>
+<script src="laundry.js"></script>
+<script>
+(function () {
+  const canvas = document.getElementById('c');
+  const paper = new Napkin.Paper(1600, 900, { seed: 8 });
+  const sk = new Napkin.Sketch(paper, 12);
+  drawLaundry(Napkin, paper, sk);
+  sk.rate = 22;                                  // an afternoon, in about a minute and a half
+  const present = Napkin.mount(canvas, paper);
+  canvas.addEventListener('click', () => { sk.rate = 4000; });
+  let last = performance.now();
+  (function frame(now) {
+    const dt = Math.min(50, now - last); last = now;
+    const busy = sk.run(dt);
+    const wet = paper.bleed(sk.rate > 100 ? 12 : 3);
+    present();
+    if (busy || wet) requestAnimationFrame(frame);
+  })(last);
+})();
+</script>
+</body>
+</html>

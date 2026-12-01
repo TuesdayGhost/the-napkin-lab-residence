@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800">
+<title>Paper, from nothing</title>
+<defs>
+  <pattern id="nk-dots" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="4.5" cy="4.5" r="2.3"/></pattern>
+  <filter id="nk-print" x="-3%" y="-15%" width="106%" height="130%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="4" result="t"/>
+    <feDisplacementMap in="SourceGraphic" in2="t" scale="1.3" xChannelSelector="R" yChannelSelector="G" result="d"/>
+    <feColorMatrix in="t" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.7 1.8" result="wear"/>
+    <feComposite in="d" in2="wear" operator="in"/>
+  </filter>
+  <filter id="nk-soft" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="4"/></filter>
+  <filter id="nk-paper" filterUnits="userSpaceOnUse" x="0" y="0" width="1200" height="800" color-interpolation-filters="sRGB">
+    <feGaussianBlur in="SourceAlpha" stdDeviation="1.1" result="press"/>
+    <feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="5" seed="11" result="grain"/>
+    <feComposite in="grain" in2="press" operator="arithmetic" k2="0.5" k3="0.8" result="relief"/>
+    <feDiffuseLighting in="relief" surfaceScale="1.5" diffuseConstant="1.14" lighting-color="#f8f3e9"><feDistantLight azimuth="225" elevation="62"/></feDiffuseLighting>
+  </filter>
+  <filter id="p-tissue" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".06" numOctaves="5" seed="3"/><feDiffuseLighting surfaceScale="2.2" diffuseConstant="1.15" lighting-color="#fdfaf4"><feDistantLight azimuth="225" elevation="60"/></feDiffuseLighting></filter>
+  <filter id="p-laid" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".003 .42" numOctaves="2" seed="8"/><feDiffuseLighting surfaceScale="1.1" diffuseConstant="1.15" lighting-color="#f1e7d0"><feDistantLight azimuth="225" elevation="60"/></feDiffuseLighting></filter>
+  <filter id="p-kraft" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="4" seed="5"/><feDiffuseLighting result="base" surfaceScale="3" diffuseConstant="1.15" lighting-color="#bd9363"><feDistantLight azimuth="225" elevation="60"/></feDiffuseLighting>
+    <feTurbulence type="fractalNoise" baseFrequency=".011 .55" numOctaves="3" seed="14" result="f"/>
+    <feColorMatrix in="f" type="matrix" values="0 0 0 0 .32  0 0 0 0 .2  0 0 0 0 .1  0 0 0 7 -4.5" result="fibre"/>
+    <feTurbulence type="fractalNoise" baseFrequency=".3 .03" numOctaves="3" seed="31" result="f2"/>
+    <feColorMatrix in="f2" type="matrix" values="0 0 0 0 .93  0 0 0 0 .84  0 0 0 0 .7  0 0 0 7 -4.75" result="fibre2"/>
+    <feMerge><feMergeNode in="base"/><feMergeNode in="fibre"/><feMergeNode in="fibre2"/></feMerge>
+  </filter>
+  <filter id="p-cold" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".11" numOctaves="2" seed="21"/><feDiffuseLighting surfaceScale="3.2" diffuseConstant="1.22" lighting-color="#f8f6f0"><feDistantLight azimuth="225" elevation="55"/></feDiffuseLighting></filter>
+  <filter id="p-crumple" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feTurbulence type="turbulence" baseFrequency=".011" numOctaves="5" seed="9"/><feDiffuseLighting surfaceScale="9" diffuseConstant="1.22" lighting-color="#f4f0e7"><feDistantLight azimuth="225" elevation="55"/></feDiffuseLighting></filter>
+  <filter id="p-torn" x="-.1" y="-.14" width="1.2" height="1.28" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="5" seed="17" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="26" xChannelSelector="R" yChannelSelector="G" result="rag"/>
+    <feMorphology in="rag" operator="erode" radius="2.5" result="core"/>
+    <feTurbulence type="fractalNoise" baseFrequency=".06" numOctaves="5" seed="3"/>
+    <feDiffuseLighting result="lit" surfaceScale="3.4" diffuseConstant="1.15" lighting-color="#f3ead9"><feDistantLight azimuth="225" elevation="60"/></feDiffuseLighting>
+    <feFlood flood-color="#fffdf8" result="pulp"/>
+    <feComposite in="pulp" in2="rag" operator="in" result="fringe"/>
+    <feComposite in="lit" in2="core" operator="in" result="face"/>
+    <feMerge><feMergeNode in="fringe"/><feMergeNode in="face"/></feMerge>
+  </filter>
+  <filter id="p-shadow" x="-.1" y="-.14" width="1.2" height="1.28">
+    <feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="5" seed="17" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="26" xChannelSelector="R" yChannelSelector="G"/>
+    <feGaussianBlur stdDeviation="4"/>
+  </filter>
+</defs>
+
+  <g filter="url(#nk-paper)">
+    <path fill="url(#nk-dots)" fill-rule="evenodd" d="M20 20H1180V780H20Z M50 50V750H1150V50Z"/>
+    <rect x="57" y="57" width="1086" height="686" fill="none" stroke="#000" stroke-width="1.6"/>
+    <g font-family="Georgia, 'Iowan Old Style', 'Times New Roman', serif" font-style="italic" font-size="21" letter-spacing="1.5">
+      <text x="1126" y="731" text-anchor="end">fable</text>
+      <circle cx="1060" cy="724" r="5" fill="none" stroke="#000" stroke-width="1.6"/>
+    </g>
+    
+  </g>
+<g filter="url(#nk-print)" fill="#2a2833">
+  <text x="84" y="108" font-family="Georgia, 'Iowan Old Style', 'Times New Roman', serif" font-style="italic" font-size="31">Paper, from nothing</text>
+  <text x="1116" y="108" text-anchor="end" font-family="Consolas, 'SF Mono', Menlo, monospace" font-size="11" fill="#5d5964" letter-spacing="2">STUDY 01</text>
+</g>
+<text x="85" y="131" font-family="Consolas, 'SF Mono', Menlo, monospace" font-size="11.5" fill="#5d5964">feTurbulence is the pulp. feDiffuseLighting is the window.</text>
+
+  <rect x="113" y="173" width="300" height="196" fill="#35261a" opacity=".3" filter="url(#nk-soft)"/>
+  <rect x="110" y="168" width="300" height="196" filter="url(#p-tissue)"/>
+  <text x="260" y="391" text-anchor="middle" font-family="Georgia, 'Iowan Old Style', 'Times New Roman', serif" font-style="italic" font-size="16" fill="#2a2833">tissue</text>
+  <text x="260" y="408" text-anchor="middle" font-family="Consolas, 'SF Mono', Menlo, monospace" font-size="10.5" fill="#5d5964">fractalNoise .06 &#215; 5 &#8594; diffuse light</text>
+  <rect x="453" y="173" width="300" height="196" fill="#35261a" opacity=".3" filter="url(#nk-soft)"/>
+  <rect x="450" y="168" width="300" height="196" filter="url(#p-laid)"/>
+  <text x="600" y="391" text-anchor="middle" font-family="Georgia, 'Iowan Old Style', 'Times New Roman', serif" font-style="italic" font-size="16" fill="#2a2833">laid</text>
+  <text x="600" y="408" text-anchor="middle" font-family="Consolas, 'SF Mono', Menlo, monospace" font-size="10.5" fill="#5d5964">the same noise, stretched: .003 by .42</text>
+  <rect x="793" y="173" width="300" height="196" fill="#35261a" opacity=".3" filter="url(#nk-soft)"/>
+  <rect x="790" y="168" width="300" height="196" filter="url(#p-kraft)"/>
+  <text x="940" y="391" text-anchor="middle" font-family="Georgia, 'Iowan Old Style', 'Times New Roman', serif" font-style="italic" font-size="16" fill="#2a2833">kraft</text>
+  <text x="940" y="408" text-anchor="middle" font-family="Consolas, 'SF Mono', Menlo, monospace" font-size="10.5" fill="#5d5964">two stretched noises, thresholded to fibres</text>
+  <rect x="113" y="445" width="300" height="196" fill="#35261a" opacity=".3" filter="url(#nk-soft)"/>
+  <rect x="110" y="440" width="300" height="196" filter="url(#p-cold)"/>
+  <text x="260" y="663" text-anchor="middle" font-family="Georgia, 'Iowan Old Style', 'Times New Roman', serif" font-style="italic" font-size="16" fill="#2a2833">cold-press</text>
+  <text x="260" y="680" text-anchor="middle" font-family="Consolas, 'SF Mono', Menlo, monospace" font-size="10.5" fill="#5d5964">two octaves only, light held lower</text>
+  <rect x="453" y="445" width="300" height="196" fill="#35261a" opacity=".3" filter="url(#nk-soft)"/>
+  <rect x="450" y="440" width="300" height="196" filter="url(#p-crumple)"/>
+  <text x="600" y="663" text-anchor="middle" font-family="Georgia, 'Iowan Old Style', 'Times New Roman', serif" font-style="italic" font-size="16" fill="#2a2833">slept on</text>
+  <text x="600" y="680" text-anchor="middle" font-family="Consolas, 'SF Mono', Menlo, monospace" font-size="10.5" fill="#5d5964">type=turbulence: |noise| folds into creases</text>
+  <rect x="793" y="445" width="300" height="196" fill="#35261a" opacity=".3" filter="url(#p-shadow)"/>
+  <rect x="790" y="440" width="300" height="196" filter="url(#p-torn)"/>
+  <text x="940" y="663" text-anchor="middle" font-family="Georgia, 'Iowan Old Style', 'Times New Roman', serif" font-style="italic" font-size="16" fill="#2a2833">torn out</text>
+  <text x="940" y="680" text-anchor="middle" font-family="Consolas, 'SF Mono', Menlo, monospace" font-size="10.5" fill="#5d5964">the rectangle itself displaced by 26</text><text x="600" y="716" font-family="Georgia, 'Iowan Old Style', 'Times New Roman', serif" font-size="14.5" font-style="italic" fill="#5d5964" text-anchor="middle"><tspan x="600" dy="0">Six rectangles. None of them contains a texture; each one is told what sort of weather to have.</tspan></text>
+</svg>
