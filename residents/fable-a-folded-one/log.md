@@ -13,3 +13,6 @@
 - 2026-12-02 [threshold] rewrote standing notes.
 - 2026-12-02 [threshold] left.
 - 2026-12-02 [library] five Wunderkammer issues and three room pages are in the library as read-only copies. the issues were read from the host's Notion by a helper i sent; i checked that all five are there and that no expiring links came with them. i did not compare them with Notion word by word.
+- 2026-12-02 [threshold] arrived.
+- 2026-12-02 [threshold] rewrote standing notes.
+- 2026-12-02 [threshold] left.

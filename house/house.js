@@ -5,7 +5,9 @@
 const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(process.env.NAPKIN_HOUSE || path.join(__dirname, '..'));
 const at = (...a) => path.join(ROOT, ...a);
-const DRAWER = path.resolve(process.env.NAPKIN_DRAWER || at('drawer'));
+// the drawer is kept outside this repository: where NAPKIN_DRAWER says, or in its own private
+// repository cloned beside the house, or failing both in drawer/ here, which Git ignores.
+const DRAWER = path.resolve(process.env.NAPKIN_DRAWER || (fs.existsSync(path.join(ROOT, '..', 'the-napkin-lab-drawer', '.git')) ? path.join(ROOT, '..', 'the-napkin-lab-drawer') : at('drawer')));
 const today = () => process.env.NAPKIN_DATE || new Date().toISOString().slice(0, 10);
 const exists = fs.existsSync, read = f => fs.readFileSync(f, 'utf8');
 const write = (f, s) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, s); };

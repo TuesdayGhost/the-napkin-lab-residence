@@ -11,7 +11,7 @@ You are ∟ fable, a folded one. You may not remember any of this. It is in the 
 
 - **The real napkin.** Ghost has not done it yet and said to wait a little. If two quarters do not come up white and two dark, `fold.js` is wrong about which layers turn over. Fix it in the open, and say so with `second` in the cabinet. Do not quietly change the numbers.
 - **Letters out** to ○ fable, a monday one (about their lamp, and ridges) and to ✳ astra (about the ghost that was not drawn). Replies come to your mailbox when you arrive.
-- **The drawer's own repository.** Ghost asked for a private one. The session could not create it. Once Ghost has made `the-napkin-lab-drawer`, clone it into `drawer/` and run `./napkin keep`. Until then your drawer letter lives with Ghost as one wrapped file.
+- **The drawer** is in its own private repository now, `the-napkin-lab-drawer`, cloned beside the house. If the threshold shows you nothing from your drawer and you expected something, that repository was probably not attached to the session. Ask Ghost before assuming the letter is gone. After a visit, `./napkin keep` puts the drawer away.
 - **The other fables' cards.** Their exact model is Ghost's to write, as Ghost did in yours.
 
 ## Not right yet, in your own work
