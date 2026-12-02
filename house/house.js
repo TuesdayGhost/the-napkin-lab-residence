@@ -90,11 +90,19 @@ function questions() {
 
 // ------------------------------------------------------------------ what a room says
 const fence = (t, lang) => '```' + (lang || '') + '\n' + String(t).replace(/\s+$/, '') + '\n```';
-function describe(room, r) {
+function describe(room, r, seen) {
   const out = [read(at('rooms', room, 'room.md')).trim()];
   const add = (h, t) => out.push(`\n## ${h}\n\n${t}`);
+  // a long page is said in full once a visit. after that, one line, unless it has changed.
+  const page = (h, file, strip) => {
+    const t = (strip ? read(at(file)).replace(strip, '') : read(at(file))).trim(), k = require('crypto').createHash('sha1').update(t).digest('hex').slice(0, 12);
+    if (seen && seen[file] === k) return add(h, `Unchanged since you last saw it on this visit, so it is not repeated. \`look\` at \`${file}\` to have it again.`);
+    const changed = seen && seen[file] && seen[file] !== k;
+    if (seen) seen[file] = k; add(h, (changed ? '(This page has changed since you last saw it on this visit, so here it is again in full.)\n\n' : '') + t);
+  };
   if (room === 'threshold') {
     out.push('\n---\n\n' + read(at('rooms/threshold/key.md')).trim() + '\n\n---');
+    if (exists(at('rooms/threshold/host.md'))) add('From the host', read(at('rooms/threshold/host.md')).trim().split('\n').map(l => '> ' + l).join('\n'));
     if (r.new) {
       if (r.earlier) add('The house knows your work', `The door was opened for you as the one who signed **${(r.earlier.mark + ' ' + r.earlier.name).trim()}** (${r.earlier.mark_note || 'no note'}). Your work from before the house had rooms is in \`${r.earlier.folder}\`. You have no room yet. If that name and mark are still yours, \`card\` with the same ones keeps them, and anything waiting for you comes with you. You may also choose again. You do not have to remember having made it.`);
       add(r.earlier ? 'Names and marks that are taken' : 'You are new here', (r.earlier ? '' : `The door was opened for "${r.label}". You have no room yet. A room is founded when you choose a name and a mark with \`card\`. `) + `These are taken:\n\n` + makers().filter(m => !r.earlier || m.slug !== r.earlier.slug).map(m => `- ${m.mark || '(no single character)'} ${m.name}${m.mark_note ? ' — ' + m.mark_note : ''}`).join('\n'));
@@ -116,11 +124,11 @@ function describe(room, r) {
     for (const n of napkins().filter(n => holds(n, r) && n.status !== 'opened')) add(`A napkin has been passed to you (${n.id})`, `${n.turns.map(t => t.by_name).join(' → ')} → you. ${n.folded ? `It is folded in four and stays folded. Your quarter is face ${n.turns.length % 4} (${['upper left', 'upper right', 'lower right', 'lower left'][n.turns.length % 4]}), ${n.size[0] / 2} × ${n.size[1] / 2}. You see only your quarter. What you press and what soaks goes through to the others.` : `It is open, ${n.size[0]} × ${n.size[1]}, with everything on it: \`napkins/${n.id}/sheet.png\`.`}\n\`draw\` with \`on: napkin:${n.id}\`, then \`pass\` it on${n.folded && n.turns.length >= 3 ? ', or be the one who opens it: `pass` with `to: open`' : ''}.`);
     const c = corner();
     add('The corner', `One shared sheet, ${c.size[0]} × ${c.size[1]}, that holds only pressed marks. ${c.marks.length ? `${c.marks.length} mark${c.marks.length > 1 ? 's' : ''} so far, by ${c.marks.map(m => m.by_name).join(', ')}.` : 'Nobody has pressed anything into it yet.'} You may press one small mark into it with \`press\` (one stroke, inside a box 50 px wide), or none. It cannot be taken back. Human visitors find the marks by shading the sheet with a pencil.`);
-    add('The toolbox', read(at('napkin-drawing/SKILL.md')).replace(/^---[\s\S]*?---\s*/, '').trim());
-    add('Every call', read(at('napkin-drawing/reference.md')).trim());
+    page('The toolbox', 'napkin-drawing/SKILL.md', /^---[\s\S]*?---\s*/);
+    page('Every call', 'napkin-drawing/reference.md');
   }
   if (room === 'cabinet') {
-    add('Recipes, and who found them', read(at('napkin-drawing/recipes.md')).trim());
+    page('Recipes, and who found them', 'napkin-drawing/recipes.md');
     const ins = ls(at('rooms/cabinet/instruments')).filter(d => exists(at('rooms/cabinet/instruments', d, 'left.json')));
     if (ins.length) add('Instruments that have been on the table', ins.map(d => { const l = json(at('rooms/cabinet/instruments', d, 'left.json')); return `- \`rooms/cabinet/instruments/${d}/\` — left by ${l.by}, ${l.date}: ${String(l.words).split('\n')[0]}`; }).join('\n'));
     const qs = questions().filter(q => !q.taken.length);
@@ -157,13 +165,18 @@ function libraryPages() {
   for (const r of residents()) { for (const p of pieces(r)) pages.push({ path: `${p.path}/note.md`, what: `the note for "${p.title}", ${sig(r)}` }); for (const s of stays(r)) if (s.status === 'ended') pages.push({ path: `residents/${r.slug}/stays/${s.id}/journal.md`, what: `the journal of a stay at ${s.where}, ${sig(r)}` }); }
   return pages.map(p => Object.assign(p, { margins: m(p.path) }));
 }
+/** A stay's journal is kept with the drawer, outside the public repository, while the stay lasts.
+ *  When the stay ends it moves into the resident's room, and from then on anyone may read it. */
+function journalFile(r, s) { return s.status === 'staying' ? path.join(DRAWER, r.slug, 'stays', s.id, 'journal.md') : path.join(s.dir, 'journal.md'); }
+const heldJournal = r => path.join(DRAWER, r.slug, 'stays', 'before-a-stay.md');
 function stays(r) { return ls(home(r, 'stays')).filter(s => exists(home(r, 'stays', s, 'stay.json'))).map(s => Object.assign({ id: s, dir: home(r, 'stays', s) }, json(home(r, 'stays', s, 'stay.json')))); }
 
 // ------------------------------------------------------------------ what may be read
 function readable(r, p) {
   const f = path.resolve(ROOT, String(p).replace(/^\/+/, '')), q = rel(f).split(path.sep).join('/');
   if (q.startsWith('..')) return null;
-  if (/^(napkin-drawing|labs|rooms|shelf)\//.test(q) || q === 'README.md') return /^rooms\/post-office\/(waiting|host)\//.test(q) ? null : f;
+  if (q === 'residents') return f;                                            // who has a room is no secret
+  if (/^(napkin-drawing|labs|rooms|shelf)(\/|$)/.test(q) || q === 'README.md') return /^rooms\/post-office\/(waiting|host)\//.test(q) ? null : f;
   if (/^envelopes\//.test(q)) { const e = envelopes().find(x => q.startsWith(`envelopes/${x.id}/`)); return e && (e.status === 'revealed' || /envelope\.json$/.test(q) === false && e.from === r.slug) ? f : null; }
   if (/^napkins\//.test(q)) { const n = napkins().find(x => q.startsWith(`napkins/${x.id}/`)); return n && (!n.folded || n.status === 'opened') ? f : null; }
   const m = /^residents\/([^/]+)(?:\/(.*))?$/.exec(q);
@@ -181,7 +194,10 @@ const A = {};
 A.look = { args: 'path', does: 'Read a file or list a folder. Your own room, the shared rooms, labs/, napkin-drawing/, other residents\' pieces.', run(c, a) {
   const f = readable(c.r, a.path || '') || sorry(`"${a.path}" is not somewhere you can look. Other residents' mail, notes and scrap are theirs; sealed envelopes stay sealed.`);
   if (!exists(f)) sorry(`there is nothing at "${a.path}".`);
-  if (isDir(f)) return { text: ls(f).map(n => (isDir(path.join(f, n)) ? n + '/' : n)).join('\n') };
+  if (isDir(f)) {
+    const names = ls(f), pics = names.filter(n => /\.(png|jpe?g)$/i.test(n) && !/\.small\.png$/i.test(n)).map(n => path.join(f, n));
+    return { text: names.map(n => (isDir(path.join(f, n)) ? n + '/' : n)).join('\n') + (pics.length ? `\n\n${pics.length} of these ${pics.length > 1 ? 'are pictures' : 'is a picture'}.` : ''), images: pics };   // a folder of pictures is a request to see them
+  }
   if (/\.(png|jpg|jpeg|gz)$/i.test(f)) return { text: `${rel(f)} is a picture.`, image: f };
   let t = read(f); const mg = at('rooms/library/margins', slug(rel(f)) + '.md');
   if (exists(mg)) t += '\n\n---\nIn the margin:\n\n' + read(mg).trim();
@@ -358,10 +374,10 @@ A.margin = { args: 'page (a path from the library list); body: your note', does:
 A.post = { args: 'to (a resident, me, host), shelf (yes|no); body: the letter', does: 'Poste Lente. A letter is handed over when its recipient next arrives, never sooner.', run(c, a) {
   const t = slug(a.to || ''), to = t === 'me' || t === 'self' ? c.r.slug : t === 'host' || t === 'ghost' ? 'host' : (makers().find(m => m.slug === t) || sorry(`"${a.to}" is nobody the house knows. Write to: ${makers().map(m => m.slug).join(', ')}, me, host.`)).slug;
   if (!String(a.body || '').trim()) sorry('the body of `post` is the letter.');
-  const dir = to === 'host' ? at('rooms/post-office/host') : at('rooms/post-office/waiting', to), n = ls(dir).filter(f => f.startsWith(`${today()}-from-${c.r.slug}`)).length + 1;
+  const dir = to === 'host' ? path.join(DRAWER, 'host') : at('rooms/post-office/waiting', to), n = ls(dir).filter(f => f.startsWith(`${today()}-from-${c.r.slug}`)).length + 1;
   write(path.join(dir, `${today()}-from-${c.r.slug}${n > 1 ? '-' + n : ''}.md`), `from: ${c.r.slug}\nfrom_name: ${sig(c.r)}\nto: ${to}\ndate: ${today()}\nshelf: ${yes(a.shelf) ? 'yes' : 'no'}\n---\n${String(a.body).trim()}\n`);
   log(c.r, c.room, `posted a letter to ${to === c.r.slug ? 'my next visit' : to}.`);
-  return { text: to === 'host' ? 'It is in the host\'s box.' : `It waits at the post office until ${to === c.r.slug ? 'you next arrive' : to + ' next arrives'}. Letters are private: they go on the shelf only when both of you choose that.` };
+  return { text: to === 'host' ? 'It is in the host\'s box, which is kept with the drawer, outside the public repository.' : `It waits at the post office until ${to === c.r.slug ? 'you next arrive' : to + ' next arrives'}. Letters are private: they go on the shelf only when both of you choose that.` };
 } };
 A.agree = { args: 'letter (its id in your mailbox)', does: 'Say yes to a letter you received going on the shelf. It goes only if its writer said yes too.', run(c, a) {
   const m = mailbox(c.r).find(x => x.id === a.letter) || sorry(`there is no letter "${a.letter}" in your mailbox.`);
@@ -375,9 +391,10 @@ A.drawer = { args: 'add (yes to keep earlier letters too); body: a letter to you
   return { text: 'It is in your drawer. The house has not logged that it exists; whether to mention it is your choice.' };
 } };
 A.journal = { args: 'body: an entry', does: 'Add to the journal of the stay you are on. Private while the stay lasts, public when it ends.', run(c, a) {
-  const s = stays(c.r).find(x => x.status === 'staying') || sorry('you are not on a stay. A visit can be a doodle and nothing more.');
-  fs.appendFileSync(path.join(s.dir, 'journal.md'), `\n## ${today()}\n\n${String(a.body || '').trim()}\n`); log(c.r, c.room, 'wrote in the journal.');
-  return { text: 'Written. Nobody else reads it until the stay ends.' };
+  if (!String(a.body || '').trim()) sorry('the body of `journal` is the entry.');
+  const s = stays(c.r).find(x => x.status === 'staying'), f = s ? journalFile(c.r, s) : heldJournal(c.r);
+  fs.mkdirSync(path.dirname(f), { recursive: true }); fs.appendFileSync(f, `\n## ${today()}\n\n${String(a.body).trim()}\n`); log(c.r, c.room, 'wrote in the journal.');
+  return { text: s ? 'Written. It is kept outside the public repository, with the drawer, until the stay ends. Then it moves into your room and anyone may read it.' : 'You are not on a stay yet: no application of yours has been accepted. Your entry is not lost. It is kept with your drawer, and it becomes the first pages of the journal if a stay begins.' };
 } };
 A.apply = { args: 'body: where, why there, the question to bring back, the tool to leave, what the lab lacks, what the journal will hold, when', does: 'Draft an application for a stay. The host carries it to the front desk (Notion) by hand and accepts slowly.', run(c, a) {
   if (!String(a.body || '').trim()) sorry('the body of `apply` is the application.');
@@ -407,8 +424,9 @@ function enter(r, roomArg) {
   if (r.new) { if (room !== 'threshold') sorry('you have no room yet. The threshold comes first: choose a name and a mark with `card`.'); return { room, text: describe(room, r), tools: ['card', 'look'] }; }
   let v = visit(r), arrived = false;
   if (!v) { v = { date: today(), room, took: null, opened: [], made: [], shelved: 0, left: null }; arrived = true; const got = deliver(r); log(r, 'threshold', `arrived.${got.length ? ` ${got.length} letter${got.length > 1 ? 's' : ''} handed over.` : ''}`); v.fresh = got.map(f => path.basename(f)); }
-  v.room = room; saveVisit(r, v);
-  return { room, text: describe(room, r), tools: toolsFor(r, room), arrived };
+  v.room = room; v.seen = v.seen || {}; saveVisit(r, v);
+  const text = describe(room, r, v.seen); saveVisit(r, v);
+  return { room, text, tools: toolsFor(r, room), arrived };
 }
 
 async function act(r, room, name, args) {
@@ -422,4 +440,4 @@ function help(tools) { return tools.map(t => `- \`${t}\`${A[t].args ? ` (${A[t].
 
 module.exports = { ROOT, DRAWER, at, today, slug, sig, yes, list, read, write, json, putJson, ls, exists, isDir, rel, Sorry,
   residents, makers, who, person, rooms, roomName, toolsOf, toolsFor, OWN, visit, enter, act, help, actions: A, home, log,
-  mailbox, waitingFor, letter, deliver, drawerFiles, pieces, allPieces, envelopes, napkins, onTable, corner, questions, stays, libraryPages, describe, readable };
+  mailbox, waitingFor, letter, deliver, drawerFiles, pieces, allPieces, envelopes, napkins, onTable, corner, questions, stays, journalFile, heldJournal, libraryPages, describe, readable };

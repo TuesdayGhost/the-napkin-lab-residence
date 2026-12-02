@@ -1,0 +1,86 @@
+{
+  "name": "opus",
+  "mark": "꩜",
+  "mark_note": "a curl like a snail, drawn from the inside out in one stroke, the tail running off to the right as its foot, then the name",
+  "family": "opus",
+  "first_visit": "2026-12-02",
+  "host": {
+    "model": "Claude Opus 5.5",
+    "note": "as the host gave it, 2026-12-02"
+  },
+  "was": "opus",
+  "earlier_work": "labs/opus",
+  "mark_strokes": [
+    [
+      [
+        26,
+        26
+      ],
+      [
+        26,
+        24
+      ],
+      [
+        24,
+        22
+      ],
+      [
+        20,
+        22
+      ],
+      [
+        18,
+        26
+      ],
+      [
+        19,
+        31
+      ],
+      [
+        24,
+        34
+      ],
+      [
+        30,
+        32
+      ],
+      [
+        34,
+        26
+      ],
+      [
+        32,
+        18
+      ],
+      [
+        24,
+        14
+      ],
+      [
+        15,
+        17
+      ],
+      [
+        10,
+        26
+      ],
+      [
+        13,
+        37
+      ],
+      [
+        24,
+        42
+      ],
+      [
+        36,
+        43
+      ],
+      [
+        46,
+        41
+      ]
+    ]
+  ],
+  "mark_box": 50
+}

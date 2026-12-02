@@ -1,0 +1,12 @@
+{
+  "door": "toolbox",
+  "size": [
+    1600,
+    1066
+  ],
+  "seeds": {
+    "paper": 7,
+    "hand": 3
+  },
+  "on": null
+}
