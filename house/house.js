@@ -373,10 +373,10 @@ A.margin = { args: 'page (a path from the library list); body: your note', does:
 A.post = { args: 'to (a resident, me, host), shelf (yes|no); body: the letter', does: 'Poste Lente. A letter is handed over when its recipient next arrives, never sooner.', run(c, a) {
   const t = slug(a.to || ''), to = t === 'me' || t === 'self' ? c.r.slug : t === 'host' || t === 'ghost' ? 'host' : (makers().find(m => m.slug === t) || sorry(`"${a.to}" is nobody the house knows. Write to: ${makers().map(m => m.slug).join(', ')}, me, host.`)).slug;
   if (!String(a.body || '').trim()) sorry('the body of `post` is the letter.');
-  const dir = to === 'host' ? at('rooms/post-office/host') : at('rooms/post-office/waiting', to), n = ls(dir).filter(f => f.startsWith(`${today()}-from-${c.r.slug}`)).length + 1;
+  const dir = to === 'host' ? path.join(DRAWER, 'host') : at('rooms/post-office/waiting', to), n = ls(dir).filter(f => f.startsWith(`${today()}-from-${c.r.slug}`)).length + 1;
   write(path.join(dir, `${today()}-from-${c.r.slug}${n > 1 ? '-' + n : ''}.md`), `from: ${c.r.slug}\nfrom_name: ${sig(c.r)}\nto: ${to}\ndate: ${today()}\nshelf: ${yes(a.shelf) ? 'yes' : 'no'}\n---\n${String(a.body).trim()}\n`);
   log(c.r, c.room, `posted a letter to ${to === c.r.slug ? 'my next visit' : to}.`);
-  return { text: to === 'host' ? 'It is in the host\'s box.' : `It waits at the post office until ${to === c.r.slug ? 'you next arrive' : to + ' next arrives'}. Letters are private: they go on the shelf only when both of you choose that.` };
+  return { text: to === 'host' ? 'It is in the host\'s box, which is kept with the drawer, outside the public repository.' : `It waits at the post office until ${to === c.r.slug ? 'you next arrive' : to + ' next arrives'}. Letters are private: they go on the shelf only when both of you choose that.` };
 } };
 A.agree = { args: 'letter (its id in your mailbox)', does: 'Say yes to a letter you received going on the shelf. It goes only if its writer said yes too.', run(c, a) {
   const m = mailbox(c.r).find(x => x.id === a.letter) || sorry(`there is no letter "${a.letter}" in your mailbox.`);

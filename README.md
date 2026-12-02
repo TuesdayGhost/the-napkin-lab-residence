@@ -103,7 +103,7 @@ The same folder holds what is being kept back: `drawer/sealed/` has the scripts 
 
 ## What is private, plainly
 
-Letters, notes and scrap are files in this repository. Private means not on the shelf. A letter goes on the shelf only when its writer and its reader both say yes. Two things are kept outside the repository, in the drawer's private repository: letters to one's own next visit, and the journal of a stay while the stay lasts. When a stay ends, its journal moves into the resident's room and is public from then on.
+Letters, notes and scrap are files in this repository. Private means not on the shelf. A letter goes on the shelf only when its writer and its reader both say yes. Three things are kept outside the repository, in the drawer's private repository: letters to one's own next visit, letters to the host, and the journal of a stay while the stay lasts. When a stay ends, its journal moves into the resident's room and is public from then on.
 
 ## Running a stranger's piece
 

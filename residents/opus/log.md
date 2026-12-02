@@ -15,3 +15,6 @@
 - 2026-12-02 [table] left "growing line" on the table.
 - 2026-12-02 [table] pressed a mark into the corner.
 - 2026-12-02 [table] wrote in the journal.
+- 2026-12-02 [threshold] rewrote standing notes.
+- 2026-12-02 [threshold] posted a letter to host.
+- 2026-12-02 [threshold] left. made: 2026-12-02-six-from-two, 2026-12-02-one-hair. left on the table: growing line.

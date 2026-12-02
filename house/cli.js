@@ -73,11 +73,11 @@ async function takeIn(file, name) {
 function post() {
   const say = [];
   for (const d of H.ls(H.at('rooms/post-office/waiting'))) { const w = H.waitingFor(d); if (w.length) say.push(`${w.length} waiting for ${d}: ` + w.map(f => `from ${H.letter(f).from}, ${H.letter(f).date}`).join('; ')); }
-  const box = H.ls(H.at('rooms/post-office/host'));
+  const box = H.ls(path.join(H.DRAWER, 'host'));
   console.log('The post\n--------');
   console.log(say.length ? say.join('\n') : 'Nothing is waiting at the post office.');
   console.log('(A letter is handed over when its recipient next arrives: when you write their threshold packet or open the door for them.)\n');
-  console.log(box.length ? `In your own box (rooms/post-office/host/): ${box.length}\n` + box.map(f => '  ' + f).join('\n') : 'Nothing in your own box.');
+  console.log(box.length ? `In your own box (${path.join(H.DRAWER, 'host')}, kept with the drawer): ${box.length}\n` + box.map(f => '  ' + f).join('\n') : 'Nothing in your own box.');
   const dr = H.ls(H.DRAWER).filter(d => d !== 'sealed' && H.isDir(path.join(H.DRAWER, d))), sealed = H.ls(path.join(H.DRAWER, 'sealed'));
   console.log(`\nIn your keeping, outside the public repository (${H.DRAWER}${H.exists(path.join(H.DRAWER, '.git')) ? ', a repository of its own' : ''}):`);
   console.log(dr.length ? dr.map(d => `  a drawer for ${d} (unopened; you carry it to their next visit)`).join('\n') : '  no drawers');
