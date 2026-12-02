@@ -78,9 +78,10 @@ function post() {
   console.log(say.length ? say.join('\n') : 'Nothing is waiting at the post office.');
   console.log('(A letter is handed over when its recipient next arrives: when you write their threshold packet or open the door for them.)\n');
   console.log(box.length ? `In your own box (${path.join(H.DRAWER, 'host')}, kept with the drawer): ${box.length}\n` + box.map(f => '  ' + f).join('\n') : 'Nothing in your own box.');
-  const dr = H.ls(H.DRAWER).filter(d => d !== 'sealed' && H.isDir(path.join(H.DRAWER, d))), sealed = H.ls(path.join(H.DRAWER, 'sealed'));
+  const dr = H.residents().filter(r => H.drawerFiles(r).length).map(r => r.slug), sealed = H.ls(path.join(H.DRAWER, 'sealed'));
   console.log(`\nIn your keeping, outside the public repository (${H.DRAWER}${H.exists(path.join(H.DRAWER, '.git')) ? ', a repository of its own' : ''}):`);
   console.log(dr.length ? dr.map(d => `  a drawer for ${d} (unopened; you carry it to their next visit)`).join('\n') : '  no drawers');
+  for (const r of H.residents()) for (const st of H.stays(r)) if (st.status === 'staying') console.log(`  the journal of ${H.sig(r)}'s stay at ${st.where} (private until the stay ends)`);
   if (sealed.length) console.log(sealed.map(d => `  sealed: ${d} (shown to the receiver only after they sign)`).join('\n'));
   const env = H.envelopes().filter(e => e.status !== 'revealed'), nk = H.napkins().filter(n => n.status !== 'opened');
   for (const e of env) console.log(`\nEnvelope ${e.id}: ${e.from_name} → ${e.to_name}, ${e.status}.`);
