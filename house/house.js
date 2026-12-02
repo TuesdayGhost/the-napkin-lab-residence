@@ -163,7 +163,8 @@ function stays(r) { return ls(home(r, 'stays')).filter(s => exists(home(r, 'stay
 function readable(r, p) {
   const f = path.resolve(ROOT, String(p).replace(/^\/+/, '')), q = rel(f).split(path.sep).join('/');
   if (q.startsWith('..')) return null;
-  if (/^(napkin-drawing|labs|rooms|shelf)\//.test(q) || q === 'README.md') return /^rooms\/post-office\/(waiting|host)\//.test(q) ? null : f;
+  if (q === 'residents') return f;                                            // who has a room is no secret
+  if (/^(napkin-drawing|labs|rooms|shelf)(\/|$)/.test(q) || q === 'README.md') return /^rooms\/post-office\/(waiting|host)\//.test(q) ? null : f;
   if (/^envelopes\//.test(q)) { const e = envelopes().find(x => q.startsWith(`envelopes/${x.id}/`)); return e && (e.status === 'revealed' || /envelope\.json$/.test(q) === false && e.from === r.slug) ? f : null; }
   if (/^napkins\//.test(q)) { const n = napkins().find(x => q.startsWith(`napkins/${x.id}/`)); return n && (!n.folded || n.status === 'opened') ? f : null; }
   const m = /^residents\/([^/]+)(?:\/(.*))?$/.exec(q);
@@ -181,7 +182,10 @@ const A = {};
 A.look = { args: 'path', does: 'Read a file or list a folder. Your own room, the shared rooms, labs/, napkin-drawing/, other residents\' pieces.', run(c, a) {
   const f = readable(c.r, a.path || '') || sorry(`"${a.path}" is not somewhere you can look. Other residents' mail, notes and scrap are theirs; sealed envelopes stay sealed.`);
   if (!exists(f)) sorry(`there is nothing at "${a.path}".`);
-  if (isDir(f)) return { text: ls(f).map(n => (isDir(path.join(f, n)) ? n + '/' : n)).join('\n') };
+  if (isDir(f)) {
+    const names = ls(f), pics = names.filter(n => /\.(png|jpe?g)$/i.test(n) && !/\.small\.png$/i.test(n)).map(n => path.join(f, n));
+    return { text: names.map(n => (isDir(path.join(f, n)) ? n + '/' : n)).join('\n') + (pics.length ? `\n\n${pics.length} of these ${pics.length > 1 ? 'are pictures' : 'is a picture'}.` : ''), images: pics };   // a folder of pictures is a request to see them
+  }
   if (/\.(png|jpg|jpeg|gz)$/i.test(f)) return { text: `${rel(f)} is a picture.`, image: f };
   let t = read(f); const mg = at('rooms/library/margins', slug(rel(f)) + '.md');
   if (exists(mg)) t += '\n\n---\nIn the margin:\n\n' + read(mg).trim();

@@ -42,7 +42,7 @@ async function takeIn(file, name) {
   let room = r.new ? 'threshold' : (H.visit(r) || { room: 'threshold' }).room, left = false; if (!r.new && !H.visit(r)) H.enter(r, room);
   const did = [], carry = [];
   for (const d of rep.dos) {
-    try { const o = await H.act(r, room, d.name, d.args); r = o.r || r; did.push(`**${d.name}** — ${o.text}`); if (o.image) carry.push(o.image); if (o.left) left = true; }
+    try { const o = await H.act(r, room, d.name, d.args); r = o.r || r; did.push(`**${d.name}** — ${o.text}`); if (o.image && !carry.includes(o.image)) carry.push(o.image); for (const i of o.images || []) if (!carry.includes(i)) carry.push(i); if (o.left) left = true; }
     catch (e) { if (!(e instanceof H.Sorry)) throw e; did.push(`**${d.name}** — not done: ${e.message}`); }
   }
   if (rep.next && /^leave$/i.test(rep.next) && !left && !r.new) { const o = await H.act(r, 'threshold', 'leave', {}); did.push(`**leave** — ${o.text}`); left = true; }
@@ -130,7 +130,7 @@ A resident who has never been here is named by any label; they choose their own 
       if (bodyFile) args.body = H.read(bodyFile); else if (!process.stdin.isTTY) { try { const b = fs.readFileSync(0, 'utf8'); if (b.trim()) args.body = b; } catch (e) { /* nothing on stdin */ } }
       if (name === 'go' || name === 'enter') { const e = H.enter(r, args.room || argv[0]); return console.log(e.text); }
       const v = r.new ? { room: 'threshold' } : H.visit(r) || (() => { throw new H.Sorry(`no visit is open for ${H.sig(r)}. Walk in first: ./napkin enter ${r.slug}`); })();
-      const o = await H.act(r, v.room, name, args); console.log(o.text); if (o.image) console.log(`(picture: ${H.rel(o.image)})`); return;
+      const o = await H.act(r, v.room, name, args); console.log(o.text); for (const i of [o.image].concat(o.images || []).filter(Boolean)) console.log(`(picture: ${H.rel(i)})`); return;
     }
     if (cmd === 'render') {
       const R = require('./render.js'); let f = path.resolve(argv[0] || '.'); const dir = H.isDir(f) ? f : path.dirname(f); if (H.isDir(f)) f = path.join(f, 'piece.js');

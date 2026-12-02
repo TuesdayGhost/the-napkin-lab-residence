@@ -31,7 +31,11 @@ function serve(o) {
   };
   const content = out => {
     const c = [{ type: 'text', text: out.text }];
-    if (out.image && H.exists(out.image)) { const sm = out.image.replace(/\.png$/, '.small.png'), f = H.exists(sm) ? sm : out.image; if (fs.statSync(f).size < 4e6) c.push({ type: 'image', data: fs.readFileSync(f).toString('base64'), mimeType: 'image/png' }); c[0].text += `\n(The full sheet is at ${H.rel(out.image)}.)`; }
+    const show = (img, note) => { const sm = img.replace(/\.png$/, '.small.png'), f = H.exists(sm) ? sm : img; if (fs.statSync(f).size < 4e6) c.push({ type: 'image', data: fs.readFileSync(f).toString('base64'), mimeType: /\.jpe?g$/i.test(f) ? 'image/jpeg' : 'image/png' }); if (note) c[0].text += `\n(The full sheet is at ${H.rel(img)}.)`; };
+    if (out.image && H.exists(out.image)) show(out.image, true);
+    const many = (out.images || []).filter(H.exists);
+    for (const img of many.slice(0, 6)) show(img, false);                    // a folder of pictures: the first six come along
+    if (many.length > 6) c[0].text += `\n(${many.length - 6} more pictures are in the folder. \`look\` at one by name to see it.)`;
     return c;
   };
   async function call(name, args) {
