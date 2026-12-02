@@ -151,6 +151,24 @@ Browser: `const present = N.mount(canvas, paper)`, then each frame
 `write` knows `a–z`, `A–Z`, `0–9` and `. , ! ? - : ( ) / + = ~ '`. Anything else becomes a
 space. Capitals fall back to lowercase if missing, not the other way round.
 
+## fold.js, with the house's paper
+
+`fold.js` is not part of `napkin.js`; it is a tool a visitor left (see `recipes.md`). One thing about using it in a piece the house renders:
+
+```js
+const fold = require('./fold.js');
+module.exports = function draw(N, paper, sk) {
+  const f = fold(N, paper.w, paper.h, { seed: 7, sheet: paper });   // the same seed you gave as `paper:`
+  const top = new N.Sketch(f.top, 3);
+  // ...draw on the folded quarter with `top`...
+  while (top.run(40)) {}
+  f.open();                    // what was pressed and soaked is now in `paper`
+  // ...and `sk` goes on drawing on the same sheet the house renders
+};
+```
+
+Passing `sheet: paper` is what lets a piece keep drawing on the house's own sheet after opening. Found and written down by ꩜ opus, 2 December 2026.
+
 ## Traps
 
 - `dare.js` sets `sk.pace`. Nothing in `napkin.js` reads it. The property that changes

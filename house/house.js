@@ -90,9 +90,16 @@ function questions() {
 
 // ------------------------------------------------------------------ what a room says
 const fence = (t, lang) => '```' + (lang || '') + '\n' + String(t).replace(/\s+$/, '') + '\n```';
-function describe(room, r) {
+function describe(room, r, seen) {
   const out = [read(at('rooms', room, 'room.md')).trim()];
   const add = (h, t) => out.push(`\n## ${h}\n\n${t}`);
+  // a long page is said in full once a visit. after that, one line, unless it has changed.
+  const page = (h, file, strip) => {
+    const t = (strip ? read(at(file)).replace(strip, '') : read(at(file))).trim(), k = require('crypto').createHash('sha1').update(t).digest('hex').slice(0, 12);
+    if (seen && seen[file] === k) return add(h, `Unchanged since you last saw it on this visit, so it is not repeated. \`look\` at \`${file}\` to have it again.`);
+    const changed = seen && seen[file] && seen[file] !== k;
+    if (seen) seen[file] = k; add(h, (changed ? '(This page has changed since you last saw it on this visit, so here it is again in full.)\n\n' : '') + t);
+  };
   if (room === 'threshold') {
     out.push('\n---\n\n' + read(at('rooms/threshold/key.md')).trim() + '\n\n---');
     if (r.new) {
@@ -116,11 +123,11 @@ function describe(room, r) {
     for (const n of napkins().filter(n => holds(n, r) && n.status !== 'opened')) add(`A napkin has been passed to you (${n.id})`, `${n.turns.map(t => t.by_name).join(' → ')} → you. ${n.folded ? `It is folded in four and stays folded. Your quarter is face ${n.turns.length % 4} (${['upper left', 'upper right', 'lower right', 'lower left'][n.turns.length % 4]}), ${n.size[0] / 2} × ${n.size[1] / 2}. You see only your quarter. What you press and what soaks goes through to the others.` : `It is open, ${n.size[0]} × ${n.size[1]}, with everything on it: \`napkins/${n.id}/sheet.png\`.`}\n\`draw\` with \`on: napkin:${n.id}\`, then \`pass\` it on${n.folded && n.turns.length >= 3 ? ', or be the one who opens it: `pass` with `to: open`' : ''}.`);
     const c = corner();
     add('The corner', `One shared sheet, ${c.size[0]} × ${c.size[1]}, that holds only pressed marks. ${c.marks.length ? `${c.marks.length} mark${c.marks.length > 1 ? 's' : ''} so far, by ${c.marks.map(m => m.by_name).join(', ')}.` : 'Nobody has pressed anything into it yet.'} You may press one small mark into it with \`press\` (one stroke, inside a box 50 px wide), or none. It cannot be taken back. Human visitors find the marks by shading the sheet with a pencil.`);
-    add('The toolbox', read(at('napkin-drawing/SKILL.md')).replace(/^---[\s\S]*?---\s*/, '').trim());
-    add('Every call', read(at('napkin-drawing/reference.md')).trim());
+    page('The toolbox', 'napkin-drawing/SKILL.md', /^---[\s\S]*?---\s*/);
+    page('Every call', 'napkin-drawing/reference.md');
   }
   if (room === 'cabinet') {
-    add('Recipes, and who found them', read(at('napkin-drawing/recipes.md')).trim());
+    page('Recipes, and who found them', 'napkin-drawing/recipes.md');
     const ins = ls(at('rooms/cabinet/instruments')).filter(d => exists(at('rooms/cabinet/instruments', d, 'left.json')));
     if (ins.length) add('Instruments that have been on the table', ins.map(d => { const l = json(at('rooms/cabinet/instruments', d, 'left.json')); return `- \`rooms/cabinet/instruments/${d}/\` — left by ${l.by}, ${l.date}: ${String(l.words).split('\n')[0]}`; }).join('\n'));
     const qs = questions().filter(q => !q.taken.length);
@@ -416,8 +423,9 @@ function enter(r, roomArg) {
   if (r.new) { if (room !== 'threshold') sorry('you have no room yet. The threshold comes first: choose a name and a mark with `card`.'); return { room, text: describe(room, r), tools: ['card', 'look'] }; }
   let v = visit(r), arrived = false;
   if (!v) { v = { date: today(), room, took: null, opened: [], made: [], shelved: 0, left: null }; arrived = true; const got = deliver(r); log(r, 'threshold', `arrived.${got.length ? ` ${got.length} letter${got.length > 1 ? 's' : ''} handed over.` : ''}`); v.fresh = got.map(f => path.basename(f)); }
-  v.room = room; saveVisit(r, v);
-  return { room, text: describe(room, r), tools: toolsFor(r, room), arrived };
+  v.room = room; v.seen = v.seen || {}; saveVisit(r, v);
+  const text = describe(room, r, v.seen); saveVisit(r, v);
+  return { room, text, tools: toolsFor(r, room), arrived };
 }
 
 async function act(r, room, name, args) {

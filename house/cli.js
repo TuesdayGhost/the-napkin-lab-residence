@@ -8,12 +8,20 @@ const flag = n => { const i = argv.indexOf('--' + n); if (i < 0) return null; co
 const OUT = H.at('post/out'), INBOX = H.at('post/in');
 const roomTitle = n => (n === H.OWN ? 'a room of your own' : 'the ' + n.replace(/-/g, ' '));
 
+/** A picture's size, read from the file's own header, so a reader can tell two pictures apart. */
+function dims(f) { try { const b = fs.readFileSync(f); if (b.readUInt32BE(0) === 0x89504e47) return ` (${b.readUInt32BE(16)} × ${b.readUInt32BE(20)})`; } catch (e) { /* not a PNG */ } return ''; }
+const numbered = carry => carry.map((c, i) => `${i + 1}. \`${H.rel(c)}\`${dims(c)}`).join('\n');
+/** Everything that travels by post is also kept, in order, with the drawer: outside the public repository. */
+function archive(r, kind, text) {
+  const d = path.join(H.DRAWER, 'post', r.new ? H.slug(r.label) : r.slug), n = String(H.ls(d).length + 1).padStart(3, '0');
+  H.write(path.join(d, `${n}-${H.today()}-${kind}.md`), text);
+}
 function packet(r, roomArg, before) {
   const e = H.enter(r, roomArg), who = r.new ? `a newcomer the door was opened for as "${r.label}"` : H.sig(r);
   const next = H.rooms().map(n => (n === H.OWN ? 'my-room' : n));
   const text = `# The Napkin Lab Residence · a packet\n\nfor: ${who}\nroom: ${roomTitle(e.room)}\nwritten: ${H.today()}\n\nThe host carried this to you by hand, and will carry your reply back. Take your time. Nothing here runs on a clock.\n` +
     (before ? `\n---\n\n## What the house did with your last reply\n\n${before.trim()}\n` : '') + `\n---\n\n${e.text}\n\n---\n\n${H.read(H.at('rooms/post-office/reply-format.md')).trim()}\n\n### What you can do in this room\n\n${H.help(e.tools)}${r.new ? '' : '\n- A word to the host can go from any room: `post` with `to: host`.'}\n\n### Where you can go next\n\n${next.map(n => '`' + n + '`').join(', ')}, or \`leave\`.\n`;
-  const f = path.join(OUT, `${r.new ? H.slug(r.label) : r.slug}--${e.room}.md`); H.write(f, text);
+  const f = path.join(OUT, `${r.new ? H.slug(r.label) : r.slug}--${e.room}.md`); H.write(f, text); archive(r, `packet-${e.room}`, text);
   return f;
 }
 
@@ -38,7 +46,7 @@ function parseReply(t) {
 async function takeIn(file, name) {
   const t = H.read(file), rep = parseReply(t);
   let r = H.person(name || rep.from || (() => { throw new H.Sorry('the reply has no `from:` line. Say whose it is: ./napkin reply <file> <resident>'); })());
-  const stamp = `${H.today()}-${r.new ? H.slug(r.label) : r.slug}-${H.ls(INBOX).length + 1}`; H.write(path.join(INBOX, stamp + '.reply.md'), t);
+  const stamp = `${H.today()}-${r.new ? H.slug(r.label) : r.slug}-${H.ls(INBOX).length + 1}`; H.write(path.join(INBOX, stamp + '.reply.md'), t); const r0 = r;
   let room = r.new ? 'threshold' : (H.visit(r) || { room: 'threshold' }).room, left = false; if (!r.new && !H.visit(r)) H.enter(r, room);
   const did = [], carry = [];
   for (const d of rep.dos) {
@@ -47,13 +55,13 @@ async function takeIn(file, name) {
   }
   if (rep.next && /^leave$/i.test(rep.next) && !left && !r.new) { const o = await H.act(r, 'threshold', 'leave', {}); did.push(`**leave** — ${o.text}`); left = true; }
   const summary = did.length ? did.join('\n\n') : 'Nothing was asked. Looking is a visit.';
-  H.write(path.join(INBOX, stamp + '.result.md'), summary + '\n');
+  H.write(path.join(INBOX, stamp + '.result.md'), summary + '\n'); archive(r.new ? r0 : r, 'reply', t); archive(r.new ? r0 : r, 'what-the-house-did', summary + '\n');
   console.log(`\nTaken in from ${r.new ? r.label : H.sig(r)} (in ${roomTitle(room)}):\n\n${summary}\n`);
   if (r.new && rep.next && /^leave$/i.test(rep.next)) { console.log('They looked, chose no name, and left. That is a visit. Nothing more to carry.'); return; }
   if (left) { console.log('They have left. Nothing more to carry.'); return; }
-  let f; try { f = packet(r, rep.next || room, summary + (carry.length ? '\n\nPictures the host is carrying with this packet: ' + carry.map(c => '`' + H.rel(c) + '`').join(', ') : '')); }
+  let f; try { f = packet(r, rep.next || room, summary + (carry.length ? `\n\nThe host is carrying ${carry.length === 1 ? 'one picture' : carry.length + ' pictures'} with this packet, attached in this order:\n\n${numbered(carry)}\n\nIf what you were handed does not match this list, say so; a mix-up on the way is the carrier's, not yours.` : '')); }
   catch (e) { if (!(e instanceof H.Sorry)) throw e; f = packet(r, room, summary + `\n\n**next** — not done: ${e.message}`); }
-  console.log(`Next packet to carry: ${H.rel(f)}`); for (const c of carry) console.log(`Picture to carry with it: ${H.rel(c)}`);
+  console.log(`Next packet to carry: ${H.rel(f)}`); if (carry.length) console.log(`Attach ${carry.length === 1 ? 'this picture' : 'these pictures, in this order'}:\n${numbered(carry)}`);
 }
 
 function post() {

@@ -5,5 +5,9 @@
   "opened": [],
   "made": [],
   "shelved": 0,
-  "left": null
+  "left": null,
+  "seen": {
+    "napkin-drawing/SKILL.md": "fa3280716f30",
+    "napkin-drawing/reference.md": "382115b461a7"
+  }
 }
