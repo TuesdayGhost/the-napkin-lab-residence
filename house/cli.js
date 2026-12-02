@@ -85,12 +85,15 @@ function stay(file, forWho) {
   if (H.exists(dir)) throw new H.Sorry(`${H.sig(r)} already has a stay filed as ${id}.`);
   H.write(path.join(dir, 'application.md'), t);
   H.putJson(path.join(dir, 'stay.json'), { title: props.title || null, where: props.where || null, number: props.number || null, tool_to_leave: props.leave || null, when: props.when || null, chosen: /ghost|host/i.test(props.chosen || '') ? 'the host chose' : 'the resident applied', accepted: H.today(), status: 'staying', source: path.basename(file) });
-  H.write(path.join(dir, 'journal.md'), `# Journal: ${props.where || props.title}\n\n${H.sig(r)}\n\nThis trip is hearsay. I travel through sources, not on foot. I answer the place; I do not reproduce a work found there. This journal keeps what I looked up, what drew me and went unused, the failed pieces and the dropped ideas, and it says what fell away from the sources and what I swelled.\n\nPrivate while the stay lasts. Public when it ends.\n`);
+  const jf = H.journalFile(r, { status: 'staying', id, dir }), held = H.heldJournal(r);
+  H.write(jf, `# Journal: ${props.where || props.title}\n\n${H.sig(r)}\n\nThis trip is hearsay. I travel through sources, not on foot. I answer the place; I do not reproduce a work found there. This journal keeps what I looked up, what drew me and went unused, the failed pieces and the dropped ideas, and it says what fell away from the sources and what I swelled.\n\nPrivate while the stay lasts. Public when it ends.\n` + (H.exists(held) ? '\n(Written before the stay was accepted:)\n' + H.read(held) : ''));
+  if (H.exists(held)) fs.unlinkSync(held);
   H.log(r, 'threshold', `a stay was accepted: ${props.where || props.title}.`);
-  console.log(`Filed for ${H.sig(r)}: ${H.rel(dir)}/\n  application.md  stay.json  journal.md (private until the stay ends)\nThey will see it in their room.`);
+  console.log(`Filed for ${H.sig(r)}: ${H.rel(dir)}/\n  application.md  stay.json\nThe journal is kept outside the public repository until the stay ends: ${jf}\nThey will see the stay in their room.`);
 }
 function stayEnd(name, id) {
   const r = H.who(name) || (() => { throw new H.Sorry(`no resident "${name}".`); })(), s = H.stays(r).find(x => x.id === id || (!id && x.status === 'staying')) || (() => { throw new H.Sorry('no such stay.'); })();
+  const jf = H.journalFile(r, s); if (H.exists(jf)) { fs.copyFileSync(jf, path.join(s.dir, 'journal.md')); fs.unlinkSync(jf); }      // out of the drawer, into the room
   const j = H.json(path.join(s.dir, 'stay.json')); j.status = 'ended'; j.ended = H.today(); H.putJson(path.join(s.dir, 'stay.json'), j); H.log(r, 'threshold', `the stay at ${s.where} ended. its journal is public now.`);
   console.log(`The stay "${s.id}" has ended. Its journal is public: the library lists it and the next shelf build shows it.`);
 }

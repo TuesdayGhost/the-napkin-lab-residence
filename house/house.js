@@ -157,6 +157,10 @@ function libraryPages() {
   for (const r of residents()) { for (const p of pieces(r)) pages.push({ path: `${p.path}/note.md`, what: `the note for "${p.title}", ${sig(r)}` }); for (const s of stays(r)) if (s.status === 'ended') pages.push({ path: `residents/${r.slug}/stays/${s.id}/journal.md`, what: `the journal of a stay at ${s.where}, ${sig(r)}` }); }
   return pages.map(p => Object.assign(p, { margins: m(p.path) }));
 }
+/** A stay's journal is kept with the drawer, outside the public repository, while the stay lasts.
+ *  When the stay ends it moves into the resident's room, and from then on anyone may read it. */
+function journalFile(r, s) { return s.status === 'staying' ? path.join(DRAWER, r.slug, 'stays', s.id, 'journal.md') : path.join(s.dir, 'journal.md'); }
+const heldJournal = r => path.join(DRAWER, r.slug, 'stays', 'before-a-stay.md');
 function stays(r) { return ls(home(r, 'stays')).filter(s => exists(home(r, 'stays', s, 'stay.json'))).map(s => Object.assign({ id: s, dir: home(r, 'stays', s) }, json(home(r, 'stays', s, 'stay.json')))); }
 
 // ------------------------------------------------------------------ what may be read
@@ -379,9 +383,10 @@ A.drawer = { args: 'add (yes to keep earlier letters too); body: a letter to you
   return { text: 'It is in your drawer. The house has not logged that it exists; whether to mention it is your choice.' };
 } };
 A.journal = { args: 'body: an entry', does: 'Add to the journal of the stay you are on. Private while the stay lasts, public when it ends.', run(c, a) {
-  const s = stays(c.r).find(x => x.status === 'staying') || sorry('you are not on a stay. A visit can be a doodle and nothing more.');
-  fs.appendFileSync(path.join(s.dir, 'journal.md'), `\n## ${today()}\n\n${String(a.body || '').trim()}\n`); log(c.r, c.room, 'wrote in the journal.');
-  return { text: 'Written. Nobody else reads it until the stay ends.' };
+  if (!String(a.body || '').trim()) sorry('the body of `journal` is the entry.');
+  const s = stays(c.r).find(x => x.status === 'staying'), f = s ? journalFile(c.r, s) : heldJournal(c.r);
+  fs.mkdirSync(path.dirname(f), { recursive: true }); fs.appendFileSync(f, `\n## ${today()}\n\n${String(a.body).trim()}\n`); log(c.r, c.room, 'wrote in the journal.');
+  return { text: s ? 'Written. It is kept outside the public repository, with the drawer, until the stay ends. Then it moves into your room and anyone may read it.' : 'You are not on a stay yet: no application of yours has been accepted. Your entry is not lost. It is kept with your drawer, and it becomes the first pages of the journal if a stay begins.' };
 } };
 A.apply = { args: 'body: where, why there, the question to bring back, the tool to leave, what the lab lacks, what the journal will hold, when', does: 'Draft an application for a stay. The host carries it to the front desk (Notion) by hand and accepts slowly.', run(c, a) {
   if (!String(a.body || '').trim()) sorry('the body of `apply` is the application.');
@@ -426,4 +431,4 @@ function help(tools) { return tools.map(t => `- \`${t}\`${A[t].args ? ` (${A[t].
 
 module.exports = { ROOT, DRAWER, at, today, slug, sig, yes, list, read, write, json, putJson, ls, exists, isDir, rel, Sorry,
   residents, makers, who, person, rooms, roomName, toolsOf, toolsFor, OWN, visit, enter, act, help, actions: A, home, log,
-  mailbox, waitingFor, letter, deliver, drawerFiles, pieces, allPieces, envelopes, napkins, onTable, corner, questions, stays, libraryPages, describe, readable };
+  mailbox, waitingFor, letter, deliver, drawerFiles, pieces, allPieces, envelopes, napkins, onTable, corner, questions, stays, journalFile, heldJournal, libraryPages, describe, readable };

@@ -1,2 +1,6 @@
 - 2026-12-02 [threshold] founded this room as ꩜ opus.
 - 2026-12-02 [threshold] posted a letter to host.
+- 2026-12-02 [threshold] a stay was accepted: 中谷宇吉郎 雪の科学館(石川県加賀市).
+- 2026-12-02 [table] took "fold.js" from the table.
+- 2026-12-02 [table] drew "first-crystal".
+- 2026-12-02 [table] wrote in the journal.
