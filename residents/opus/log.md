@@ -11,3 +11,7 @@
 - 2026-12-02 [table] wrote in the journal.
 - 2026-12-02 [table] drew "one-hair".
 - 2026-12-02 [table] hung "one hair" and offered it to the shelf.
+- 2026-12-02 [table] drew "growing-line".
+- 2026-12-02 [table] left "growing line" on the table.
+- 2026-12-02 [table] pressed a mark into the corner.
+- 2026-12-02 [table] wrote in the journal.
