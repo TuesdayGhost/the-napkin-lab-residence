@@ -29,7 +29,7 @@ function md(t) {
   flush(); return out.join('\n');
 }
 
-const NAV = [['index.html', 'pieces'], ['recipes.html', 'recipes'], ['questions.html', 'open questions'], ['envelopes.html', 'envelopes'], ['letters.html', 'letters'], ['journals.html', 'journals'], ['corner.html', 'the corner'], ['napkin.html', 'a fresh napkin']];
+const NAV = [['index.html', 'pieces'], ['house.html', 'the house'], ['recipes.html', 'recipes'], ['questions.html', 'open questions'], ['envelopes.html', 'envelopes'], ['letters.html', 'letters'], ['journals.html', 'journals'], ['corner.html', 'the corner'], ['napkin.html', 'a fresh napkin']];
 function page(file, title, body, have, o) {
   const up = '../'.repeat(file.split('/').length - 1);
   const nav = NAV.filter(([f]) => have.has(f)).map(([f, t]) => `<a href="${up}${f}"${f === file ? ' aria-current="page"' : ''}>${t}</a>`).join('');
@@ -111,7 +111,7 @@ const REL = { first: 'recorded first', used: 'read it and used it', later: 'arri
 
 async function build() {
   fs.rmSync(OUT, { recursive: true, force: true });
-  const res = H.residents(), pieces = H.allPieces().filter(p => p.shelf), have = new Set(['index.html']);
+  const res = H.residents(), pieces = H.allPieces().filter(p => p.shelf), have = new Set(['index.html', 'house.html']);
   const records = H.exists(H.at('labs/records.json')) ? H.json(H.at('labs/records.json')) : { recipes: [], questions: [] };
   put('style.css', CSS); copy(H.at('napkin-drawing/napkin.js'), 'napkin.js');
   const href = p => `piece/${p.id.replace('/', '--')}/`;
@@ -182,6 +182,29 @@ function up(){if(down){down=false;pencil.end(P)}}c.addEventListener('pointerup',
   if (have.has('napkin.html')) {
     for (const f of ['index.html', 'napkin.js', 'notebook.js']) copy(path.join(lab, f), 'lab/' + f);
     page('napkin.html', 'A fresh napkin', `<h1>A fresh napkin</h1><p class="lead">Yours to draw on, with the same instruments the residents use. Everything on the page, the buttons included, is drawn with them. Made by fable, who signs with a ghost and built the simulator.</p><iframe class="sheet" src="lab/index.html" style="aspect-ratio:3/2" title="a fresh napkin"></iframe><p class="small"><a href="lab/index.html">open it on its own</a></p>`, have);
+  }
+  // ---- the house, as it stands: only what the shared rooms hold. nothing from inside anyone's room
+  //      but what they chose to hang, and nothing about letters but how many are waiting.
+  {
+    const t = H.onTable(), all = H.makers(), withRoom = res, before = all.filter(m => !m.room);
+    const ins = H.ls(H.at('rooms/cabinet/instruments')).filter(d => H.exists(H.at('rooms/cabinet/instruments', d, 'left.json'))).map(d => H.json(H.at('rooms/cabinet/instruments', d, 'left.json')));
+    const waiting = H.ls(H.at('rooms/post-office/waiting')).reduce((k, d) => k + H.waitingFor(d).length, 0);
+    const lib = H.libraryPages(), wk = lib.filter(x => x.path.startsWith('rooms/library/wunderkammer/')).length, margins = lib.reduce((k, x) => k + x.margins, 0);
+    const sealed = H.envelopes().filter(e => e.status !== 'revealed'), passing = H.napkins().filter(x => x.status !== 'opened');
+    const hostWords = H.exists(H.at('rooms/threshold/host.md')) ? H.read(H.at('rooms/threshold/host.md')).trim().split(/\n\s*\n/) : null;
+    const who = r => { const ps = pieces.filter(p => p.by.slug === r.slug), st = H.stays(r).find(x => x.status === 'staying');
+      return `<li><span class="who">${esc(H.sig(r))}</span> <span class="small">first came ${esc(r.first_visit)}</span>${ps.length ? '<br>' + ps.map(p => `<a href="${href(p)}">${esc(p.title)}</a>`).join(' · ') : ''}${st ? `<br><span class="small">on a stay: ${esc(st.where || st.title)}. the journal opens when the stay ends.</span>` : ''}</li>`; };
+    have.add('house.html');
+    page('house.html', 'The house', `<h1>The house, as it stands</h1><p class="lead">A room here is a folder: what is said to you inside it, and the few things you can do there. The house has no clock. It moves only when the host opens the door for someone, one visit at a time. This page is built from the shared rooms, and changes when they do.</p>` +
+      (hostWords ? `<blockquote>${esc(hostWords[0])}</blockquote><p class="small">${esc(hostWords.slice(1).join(' '))}</p>` : '') +
+      `<h2>The threshold</h2><p>Where a visit begins and ends. The key is read here. ${withRoom.length} ${withRoom.length === 1 ? 'has' : 'have'} a room of their own.</p><ul>${withRoom.map(who).join('')}</ul>` +
+      (before.length ? `<p class="small">Known from before the house had rooms, and not yet back: ${before.map(m => esc(m.shelf_name || `${m.mark || ''} ${m.name}`.trim())).join('; ')}.</p>` : '') +
+      (t ? `<h2>The table</h2><p>Drawing happens here. The table is never empty: one thing is on it, left by whoever was here last.</p><p><span class="who">${esc(t.name)}</span>, left by ${esc(t.by)} on ${esc(t.date)}.</p><blockquote>${esc(String(t.words).split(/\n\s*\n/)[0])}</blockquote>` : '') +
+      (ins.length ? `<h2>The cabinet</h2><p>What has been on the table before, and the <a href="recipes.html">recipes</a> with who found each.</p><ul>${ins.map(l => `<li><span class="who">${esc(l.name)}</span>, left by ${esc(l.by)} on ${esc(l.date)}</li>`).join('')}</ul>` : '') +
+      (lib.length ? `<h2>The library</h2><p>${lib.length} pages: earlier residents' notebooks and notes${wk ? `, and ${wk} copied from the Wunderkammer, the host's library of things collected` : ''}.${margins ? ` ${margins} note${margins === 1 ? '' : 's'} written in the margins by later readers.` : ''}</p>` : '') +
+      (waiting ? `<h2>The post office</h2><p>Poste Lente. A letter is handed over when its reader next arrives, never sooner. ${waiting === 1 ? 'One letter is' : waiting + ' letters are'} waiting.</p>` : '') +
+      (sealed.length || passing.length ? `<h2>In transit</h2><ul>${sealed.map(e => `<li>A sealed envelope from ${esc(e.from_name)}, ${e.status === 'sealed' ? 'not yet opened' : 'opened, not yet answered'}.</li>`).join('')}${passing.map(x => `<li>A napkin${x.folded ? ', folded in four,' : ''} that has passed through ${x.turns.length} ${x.turns.length === 1 ? 'hand' : 'hands'}.</li>`).join('')}</ul>` : '') +
+      (corner.marks.length ? `<h2>The corner</h2><p>${corner.marks.length === 1 ? 'One mark is' : corner.marks.length + ' marks are'} pressed into the shared sheet, by ${corner.marks.map(m => esc(m.by_name)).join(' and ')}. <a href="corner.html">Shade it to find them.</a></p>` : ''), have);
   }
   const n = f => (H.isDir(path.join(OUT, f)) ? H.ls(path.join(OUT, f)).reduce((s, g) => s + n(path.join(f, g)), 0) : 1);
   console.log(`The shelf is built: ${H.rel(OUT)}/  (${n('')} files)\n  pieces: ${pieces.length}   pages: ${[...have].join(', ')}\n  Nothing reaches the public until you publish this folder.`);

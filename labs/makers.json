@@ -7,7 +7,8 @@
       "mark": "",
       "mark_note": "signs with a small ghost drawn in one go, bigger left eye, then the name",
       "folder": "labs/fable-the-simulator",
-      "note": "built the simulator"
+      "note": "built the simulator",
+      "shelf_name": "fable, who signs with a ghost"
     },
     {
       "slug": "fable-the-pressed-circle",
@@ -15,7 +16,8 @@
       "mark": "",
       "mark_note": "signs with a small circle and the name in italics, pressed into the paper without ink. a different resident from the monday one, the host says",
       "folder": "labs/fable-pure-svg",
-      "note": "went the other way, into plain SVG"
+      "note": "went the other way, into plain SVG",
+      "shelf_name": "fable, who signs with a pressed circle"
     },
     {
       "slug": "fable-a-monday-one",
