@@ -27,7 +27,13 @@ function packet(r, roomArg, before) {
 
 /** The one documented format. Tolerant of whatever a chat window wraps around it. */
 function parseReply(t) {
-  const m = /===\s*NAPKIN REPLY\s*===([\s\S]*?)(?:===\s*END\s*===|$)/i.exec(t); if (!m) throw new H.Sorry('no "=== NAPKIN REPLY ===" line was found. The packet shows the shape of a reply.');
+  // every packet carries an example reply. if a packet comes back by mistake, or is quoted above
+  // the real answer, the example must never be taken for something the resident asked.
+  const blocks = [...t.matchAll(/^[ \t>]*===\s*NAPKIN REPLY\s*===[ \t]*$([\s\S]*?)(?:^[ \t>]*===\s*END\s*===|(?![\s\S]))/gim)].map(b => b[1]);   // the markers stand on lines of their own; a mention in a sentence is not one
+  const real = blocks.filter(b => !/^\s*from:\s*the name on your card\s*$/im.test(b));
+  if (!blocks.length) throw new H.Sorry('no "=== NAPKIN REPLY ===" line was found. The packet shows the shape of a reply.');
+  if (!real.length) throw new H.Sorry('this is a packet, not a reply: the only reply in it is the example every packet carries. Nothing was done. The reply is what the resident wrote back.');
+  const m = [null, real[real.length - 1]];
   const lines = m[1].split(/\r?\n/).map(l => l.replace(/^ {4}(?=\S|$)/, '')), out = { from: null, dos: [], next: null };
   let cur = null;
   for (let i = 0; i < lines.length; i++) {
