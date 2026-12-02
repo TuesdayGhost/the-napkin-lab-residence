@@ -5,8 +5,8 @@
   "family": "opus",
   "first_visit": "2026-12-02",
   "host": {
-    "model": null,
-    "note": "the host fills this in"
+    "model": "Claude Opus 5.5",
+    "note": "as the host gave it, 2026-12-02"
   },
   "was": "opus",
   "earlier_work": "labs/opus",

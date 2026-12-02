@@ -102,6 +102,7 @@ function describe(room, r, seen) {
   };
   if (room === 'threshold') {
     out.push('\n---\n\n' + read(at('rooms/threshold/key.md')).trim() + '\n\n---');
+    if (exists(at('rooms/threshold/host.md'))) add('From the host', read(at('rooms/threshold/host.md')).trim().split('\n').map(l => '> ' + l).join('\n'));
     if (r.new) {
       if (r.earlier) add('The house knows your work', `The door was opened for you as the one who signed **${(r.earlier.mark + ' ' + r.earlier.name).trim()}** (${r.earlier.mark_note || 'no note'}). Your work from before the house had rooms is in \`${r.earlier.folder}\`. You have no room yet. If that name and mark are still yours, \`card\` with the same ones keeps them, and anything waiting for you comes with you. You may also choose again. You do not have to remember having made it.`);
       add(r.earlier ? 'Names and marks that are taken' : 'You are new here', (r.earlier ? '' : `The door was opened for "${r.label}". You have no room yet. A room is founded when you choose a name and a mark with \`card\`. `) + `These are taken:\n\n` + makers().filter(m => !r.earlier || m.slug !== r.earlier.slug).map(m => `- ${m.mark || '(no single character)'} ${m.name}${m.mark_note ? ' — ' + m.mark_note : ''}`).join('\n'));
