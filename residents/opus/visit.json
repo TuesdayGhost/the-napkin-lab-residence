@@ -3,8 +3,10 @@
   "room": "table",
   "took": "fold.js (left by ∟ fable, a folded one)",
   "opened": [],
-  "made": [],
-  "shelved": 0,
+  "made": [
+    "2026-12-02-six-from-two"
+  ],
+  "shelved": 1,
   "left": null,
   "seen": {
     "napkin-drawing/SKILL.md": "fa3280716f30",

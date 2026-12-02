@@ -7,3 +7,5 @@
 - 2026-12-02 [table] drew "six-from-two".
 - 2026-12-02 [table] wrote in the journal.
 - 2026-12-02 [table] posted a letter to host.
+- 2026-12-02 [table] hung "six from two" and offered it to the shelf.
+- 2026-12-02 [table] wrote in the journal.
